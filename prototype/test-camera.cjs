@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');const {Camera}=require('./camera.js');
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const c=new Camera();c.resize(800,600).setWorld(1200,900);const fit=c.state();near(fit.x,(800-1200*fit.scale)/2);near(fit.y,(600-900*fit.scale)/2);
+const anchor=c.toWorld(350,270);c.zoomAt(2,350,270);const mapped=c.toScreen(anchor.x,anchor.y);near(mapped.x,350);near(mapped.y,270);
+const start=c.state();c.panBy(50,-20);near(c.x,start.x+50);near(c.y,start.y-20);
+const center=c.toWorld(400,300);c.resize(1000,700);const newCenter=c.toWorld(500,350);near(center.x,newCenter.x);near(center.y,newCenter.y);
+const state=c.state();c.setWorld(1200,900,true);assert.deepEqual(c.state(),state);c.fit();assert.ok(c.fitted);c.resize(600,400);assert.ok(c.fitted);near(c.scale,c.fitScale);
+c.zoomAt(1e9);near(c.scale,c.maxZoom);c.zoomAt(1e-9);near(c.scale,c.lower);c.panBy(1e8,-1e8);assert.ok(c.x<=c.width);assert.ok(c.y+c.worldHeight*c.scale>=0);
+assert.throws(()=>c.zoomAt(-1));assert.throws(()=>c.set({x:Infinity}));assert.throws(()=>new Camera({maxZoom:0}));
+console.log('OK camera : projection inverse, ancrage zoom, pan, resize, conservation, fit, bornes, validation.');

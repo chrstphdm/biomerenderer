@@ -1,0 +1,61 @@
+{
+  "biome": "foret",
+  "seed": 17,
+  "shape": [
+    "011110",
+    "111111",
+    "111111",
+    "011110"
+  ],
+  "cells": [
+    {
+      "x": 2,
+      "y": 1,
+      "pollutants": {
+        "hydrocarbures": 3,
+        "metaux": 2
+      },
+      "agents": [
+        "champignons"
+      ]
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "pollutants": {
+        "pfas": 4
+      }
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "pollutants": {
+        "solvants": 2,
+        "microplastiques": 1
+      }
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "agents": [
+        "plantes"
+      ],
+      "highlight": true
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "pollutants": {
+        "metaux": 1
+      }
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "agents": [
+        "bacteries"
+      ],
+      "effect": "pulse"
+    }
+  ]
+}

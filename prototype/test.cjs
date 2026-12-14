@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict');const sceneAPI=require('./scene');const S={...sceneAPI,compileScene:(scene,options={})=>sceneAPI.compileScene(scene,{pollutionStyle:'stacks',...options})};const A=require('./atlas');const scene=require('./example.json');
+const before=JSON.stringify(scene);const p=S.compileScene(scene,{labels:true});assert.equal(p.hits.length,20);assert.deepEqual(p,S.compileScene(scene,{labels:true}));assert.equal(JSON.stringify(scene),before);assert.equal(S.pickCell(p,p.hits[0].cx,p.hits[0].cy).x,p.hits[0].x);assert.equal(S.pickCell(p,-100,-100),null);
+assert.throws(()=>S.compileScene({shape:['00']}));assert.throws(()=>S.compileScene({cells:[{x:0,y:0,pollutants:{pfas:-1}}]}));assert.throws(()=>S.compileScene({cells:[{x:0,y:0},{x:0,y:0}]}));
+const multi=S.compileScene({width:6,height:1,cells:Object.keys(S.catalog.biomes).map((biome,x)=>({x,y:0,biome,pollutants:{pfas:99,metaux:2},agents:['plantes','plantes'],effect:'pulse'}))},{animate:true});assert.equal(new Set(multi.hits.map(c=>c.biome)).size,6);assert.equal(multi.draws.filter(d=>d.text==='99').length,6);assert.equal(multi.draws.filter(d=>d.pulse).length,6);
+for(const plan of [p,multi,...Object.keys(S.catalog.biomes).map(biome=>S.compileScene({biome,width:100,height:100,seed:42}))])for(const d of plan.draws)if(d.sprite)assert.ok(A.frames[d.sprite],d.sprite);
+console.log('OK: validation, déterminisme, non-mutation, masques, 6 biomes, superpositions, labels, effets, sélection et références atlas jusqu’à 100×100. Pas de test Pixi/WebGL.');
+// V5.2: volume geometry, exact data, depth sorted by feet, full category coverage.
+const stress={width:3,height:2,cells:[{x:0,y:0,pollutants:{pfas:100,metaux:3,hydrocarbures:2,solvants:6,microplastiques:1}},{x:1,y:0,pollutants:{solvants:8}},{x:0,y:1,agents:['plantes']}]};
+for(const stackMode of ['blocks','volume'])for(const maxStacks of [1,4,8]){
+  const p=S.compileScene(stress,{stackMode,maxStacks,labels:true});const stacks=p.draws.filter(d=>d.sprite?.startsWith('stack/')&&d.category);assert.equal(stacks.length,6);assert.ok(stacks.every(d=>d.z>0&&d.z<=maxStacks*8));assert.equal(stacks.find(d=>d.value===100).value,100);assert.ok(p.draws.some(d=>d.text==='100'));assert.equal(p.draws.filter(d=>d.sprite==='stack/shadow').length,6);assert.equal(p.hits[0].pollutants.pfas,100);
+  const sorted=p.draws.filter(d=>d.depth!==undefined);assert.ok(sorted.every((d,i)=>!i||d.depth>=sorted[i-1].depth));
+  for(const d of p.draws)if(d.sprite)assert.ok(A.frames[d.sprite],d.sprite);
+  const noShadow=S.compileScene(stress,{stackMode,maxStacks,shadows:false});assert.ok(!noShadow.draws.some(d=>d.sprite==='stack/shadow'));
+}
+assert.throws(()=>S.compileScene(stress,{stackMode:'unknown'}));
+console.log('OK V5.2: 5 catégories sur une case, volumes/blocs, plafonds visuels, valeurs exactes, ombres, tri de profondeur et atlas.');
+const equivalent=S.compileScene({width:2,height:1,cells:[{x:0,y:0,pollutants:{pfas:3}},{x:1,y:0,pollutants:{pfas:3,metaux:3}}]});const same=equivalent.draws.filter(d=>d.category==='pfas');assert.equal(same.length,2);assert.equal(same[0].z,same[1].z);assert.equal(same[0].z,24);console.log('OK : hauteur constante par unité, indépendamment du nombre de catégories.');
+// V5.3: regions + exact cell overrides, shared-edge profile and layer order.
+const regions={width:4,height:3,shape:['1111','1011','1111'],biome:'prairie',regions:[{x:0,y:0,width:2,height:3,biome:'foret'},{x:1,y:0,width:2,height:2,biome:'lac'}],cells:[{x:2,y:0,biome:'mer'},{x:1,y:0,pollutants:{pfas:99}}]};
+const original=JSON.stringify(regions), natural=S.compileScene(regions,{grid:false});
+assert.equal(natural.hits.length,11);assert.equal(natural.hits.find(h=>h.x===1&&h.y===0).biome,'lac');assert.equal(natural.hits.find(h=>h.x===2&&h.y===0).biome,'mer');assert.equal(natural.hits.find(h=>h.x===1&&h.y===0).pollutants.pfas,99);assert.equal(JSON.stringify(regions),original);assert.deepEqual(natural,S.compileScene(regions,{grid:false}));
+const edges=natural.draws.filter(d=>d.edge!==undefined);assert.ok(edges.length>0);for(const d of edges){const [dx,dy]=[[-1,0],[0,-1],[1,0],[0,1]][d.edge];const pair=edges.find(e=>e.cellX===d.cellX+dx&&e.cellY===d.cellY+dy&&e.edge===(d.edge+2)%4);assert.ok(pair);assert.equal(d.sprite.split('/').at(-1),pair.sprite.split('/').at(-1));assert.ok(A.frames[d.sprite]);}
+assert.ok(!S.compileScene(regions,{transitions:false}).draws.some(d=>d.edge!==undefined));assert.ok(!S.compileScene({width:3,height:3}).draws.some(d=>d.edge!==undefined));assert.equal(S.compileScene(regions,{grid:true}).draws.filter(d=>d.sprite==='grid/overlay').length,11);assert.throws(()=>S.compileScene({width:2,height:2,regions:[{x:1,y:0,width:2,height:1,biome:'mer'}]}));
+for(const type of Object.keys(S.catalog.biomes))for(const other of Object.keys(S.catalog.biomes))if(type!==other){const p=S.compileScene({width:2,height:2,biome:type,cells:[{x:0,y:0,biome:other},{x:1,y:1,biome:other}]});for(const d of p.draws)if(d.sprite)assert.ok(A.frames[d.sprite]);}
+console.log('OK V5.3 : régions, priorités, masques, raccords appariés, 30 couples orientés, options et données intactes.');
