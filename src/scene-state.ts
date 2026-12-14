@@ -28,6 +28,13 @@ export function applyCellUpdates(scene:Scene,updates:readonly CellUpdate[]):{sce
     // Always compile an unrecognized runtime payload, never skip invalid input as a no-op.
     const allowed=["x","y","biome","layers","objects","decoration","highlight","effect","label"];
     if(Object.keys(next).some(k=>!allowed.includes(k)))throw new TypeError("Unknown cell field");
+    if(next.layers!==undefined&&(!next.layers||typeof next.layers!=="object"||Array.isArray(next.layers)||Object.values(next.layers).some(v=>typeof v!=="number"||!Number.isSafeInteger(v)||v<0)))throw new TypeError("Invalid layer values");
+    if(next.objects!==undefined&&(!Array.isArray(next.objects)||Array.from(next.objects).some(v=>typeof v!=="string")))throw new TypeError("Invalid objects");
+    if(next.label!==undefined&&typeof next.label!=="string")throw new TypeError("Invalid label");
+    if(next.highlight!==undefined&&typeof next.highlight!=="boolean")throw new TypeError("Invalid highlight");
+    if(next.biome!==undefined&&typeof next.biome!=="string")throw new TypeError("Invalid biome");
+    if(next.decoration!==undefined&&!["auto","full","compact","none"].includes(next.decoration))throw new TypeError("Invalid decoration");
+    if(next.effect!==undefined&&!["pulse","none"].includes(next.effect))throw new TypeError("Invalid effect");
     const previous=cells.get(k);
     if(previous&&same(previous,next))continue;
     cells.set(k,next);changed=true;
