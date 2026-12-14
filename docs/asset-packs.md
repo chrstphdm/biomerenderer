@@ -64,3 +64,7 @@ Ce supplément ne s'applique qu'au mode material, aux couches visibles de valeur
 ## V6.6.1 — ordre des décors compacts
 
 Un décor compact est un décalque : en mode material au LOD 0, il précède les nappes et faces. Aux LOD 1–3, les décors explicitement compacts (et les auto-compacts en mode material) restent à l'échelle logique 1, sous les couches et marqueurs ; les décors full et auto du mode historique conservent leur tri en profondeur historique. Le comportement auto historique reste identique au prototype. Le mode map ne dessine aucun décor. Les anciens plans non-material au LOD 0 sont inchangés. Aucun changement de données, de sélection de cellule ou d'agrégation. Voir #27 et la revue matérielle Zero Emit #88.
+
+## V6.7 — jonctions intérieures des matières
+
+Option de catalogue `materialCorners: true` : les quatre bits orthogonaux restent inchangés. Quatre bits supplémentaires (16 : -x/-y, 32 : +x/-y, 64 : +x/+y, 128 : -x/+y) sont autorisés uniquement si les deux voisins orthogonaux et le voisin diagonal portent une valeur positive pour la même couche. Cela donne 47 masques canoniques, dont les 16 historiques. Le pack doit fournir les 47 frames sous `material/<id>/<masque>` pour activer cette option. Les anciens packs restent compatibles sans cette option. Une seule commande de surface par cellule et couche ; mêmes dimensions, ancre, opacité, LOD et culling. Le pack doit dessiner les jonctions et garantir la continuité graphique. Aucun débordement sur les cellules propres, aucune propagation. Voir #29.

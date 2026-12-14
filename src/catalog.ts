@@ -1,5 +1,5 @@
 import type { AssetPack, VisualCatalog } from "./types.js";
-import { createAssets, defineAssetPack } from "./assets.js";
+import { createAssets, defineAssetPack, materialMasks } from "./assets.js";
 function record(value: unknown, name: string): asserts value is Record<string, unknown> {
   if (value === null || typeof value !== "object" || Array.isArray(value)) throw new TypeError(name + " must be an object");
   const proto = Object.getPrototypeOf(value);
@@ -38,12 +38,17 @@ export function defineCatalog(input: VisualCatalog, pack:AssetPack={version:1}):
       id(def.material);
       for(let mask=0;mask<16;mask++)if(!assets.has("material/"+def.material+"/"+mask))throw new TypeError("Missing material frame: "+def.material+"/"+mask);
     }
+    if(def.materialCorners!==undefined&&typeof def.materialCorners!=="boolean")throw new TypeError("Invalid material corners flag: "+key);
+    if(def.materialCorners===true){
+      if(def.material===undefined)throw new TypeError("Material corners require material: "+key);
+      for(const mask of materialMasks)if(!assets.has("material/"+def.material+"/"+mask))throw new TypeError("Missing material frame: "+def.material+"/"+mask);
+    }
     if(def.materialSides!==undefined&&typeof def.materialSides!=="boolean")throw new TypeError("Invalid material sides flag: "+key);
     if(def.materialSides===true){
       if(def.material===undefined)throw new TypeError("Material sides require material: "+key);
       for(const face of ["x","y"])if(!assets.has("material-side/"+def.material+"/"+face))throw new TypeError("Missing material side frame: "+def.material+"/"+face);
     }
-    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as string,color:def.color,...(def.materialSides===undefined?{}:{materialSides:def.materialSides}),...(def.material===undefined?{}:{material:def.material}),markerDensity:(def.markerDensity ?? "all") as "all"|"sparse",ambient:def.ambient === true})];
+    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as string,color:def.color,...(def.materialCorners===undefined?{}:{materialCorners:def.materialCorners}),...(def.materialSides===undefined?{}:{materialSides:def.materialSides}),...(def.material===undefined?{}:{material:def.material}),markerDensity:(def.markerDensity ?? "all") as "all"|"sparse",ambient:def.ambient === true})];
   }));
   const objects = Object.fromEntries(entries(input.objects,"objects",64).map(([key,def]) => {
     if (!assets.hasFamily("objects",def.sprite)) throw new TypeError("Unknown object sprite: " + String(def.sprite));

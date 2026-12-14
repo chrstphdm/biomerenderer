@@ -48,6 +48,10 @@ module.exports = function createSceneCompiler(config,assets) {
       if(value<=0||!material)continue;
       let mask=0;
       sources.slice(1).forEach(([dx,dy],i)=>{if((hitIndex.get(key(c.x+dx,c.y+dy))?.pollutants[t]??0)>0)mask|=1<<i;});
+      if(pollutants[t].materialCorners===true){
+        const requirements=[5,6,10,9];
+        quadrants.forEach(([dx,dy],i)=>{if((mask&requirements[i])===requirements[i]&&(hitIndex.get(key(c.x+dx,c.y+dy))?.pollutants[t]??0)>0)mask|=16<<i;});
+      }
       const ref=options.tintReferences?.[t],floor=options.tintFloor??.25;
       const alpha=ref===undefined?opacity:opacity*(floor+(1-floor)*Math.min(1,value/ref));
       const draw={x:c.cx,y:c.cy,scale:1,alpha,cellX:c.x,cellY:c.y,category:t,visualOnly:true};
