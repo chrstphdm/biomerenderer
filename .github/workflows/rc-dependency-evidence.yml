@@ -14,9 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - name: Resolve actual dependencies and generate lockfiles
+      - name: Install locked renderer and consumer dependencies
         run: |
-          npm install --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           npm run test:consumer
       - name: Collect lockfiles and notices
         run: |
@@ -24,7 +24,7 @@ jobs:
           node scripts/dependency-evidence.cjs
           cp package-lock.json .zeroemit/dependency-evidence/root-lock.json
           cp examples/consumer/package-lock.json .zeroemit/dependency-evidence/consumer-lock.json
-          node -e 'const fs=require("node:fs");for(const [p,tag] of [["package-lock.json","BIOME_ROOT_LOCK"],["examples/consumer/package-lock.json","BIOME_CONSUMER_LOCK"]])for(const line of fs.readFileSync(p,"utf8").trimEnd().split("\n"))console.log(tag+" "+line)'
+          git diff --exit-code -- package-lock.json examples/consumer/package-lock.json
       - name: Verify the resolved root installation
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
