@@ -29,3 +29,5 @@ V6.3 : lire docs/performance-lab.md ; comparer les timings seulement sur matéri
 V6.4 : lire la section densité de docs/asset-packs.md. Garder source pixels et géométrie monde séparés, diviser l'échelle de dessin ET les limites de culling par la même densité. Ne pas modifier le prototype, ni annoncer que des sprites logiquement trop grands sont pris en charge.
 
 V6.5 : lire le contrat de matières dans docs/asset-packs.md. Les 16 slots restent des ressources purement graphiques, aucune propagation. Une matière ne couvre que les cellules positives de sa couche ; ne pas assimiler les anciens halos à des données.
+
+V6.6 : les overlays de face sont optionnels et limités aux faces exposées de la géométrie existante. Ne pas traiter une cellule voisine propre comme un trou. Aucun mouvement ni écoulement simulé.
