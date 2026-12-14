@@ -3,7 +3,7 @@ import type { AssetPack } from "./types.js";
 
 export interface FrameImageOptions {
   readonly assetPack?: AssetPack;
-  /** Integer nearest-neighbor enlargement, 1..8. */
+  /** Integer nearest-neighbor enlargement of source pixels, 1..8. Density does not change extraction. */
   readonly scale?: number;
 }
 /** Common image decoder for the renderer and independent canvas extraction. */
