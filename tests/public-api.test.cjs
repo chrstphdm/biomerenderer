@@ -8,7 +8,7 @@ test("public catalogue and version correspond to the existing atlas", () => {
   assert.deepEqual(referenceCatalog.layers, legacy.catalog.pollutants);
   assert.deepEqual(referenceCatalog.objects, legacy.catalog.agents);
   assert.equal(PIXI_VERSION, "8.23.0");
-  assert.match(API_VERSION, /^6\.3\.1-alpha/);
+  assert.match(API_VERSION, /^6\.4\.0-alpha/);
 });
 
 test("pure scene inspection preserves coordinates, holes, regions and exact quantities", () => {
