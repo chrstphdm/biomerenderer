@@ -2,7 +2,7 @@
 
 Bibliothèque de rendu isométrique pour navigateur de bureau. Aucune logique de propagation, de dépollution, de gameplay ou de Nextflow.
 
-**V6.5.0-alpha.0 — matières de surface connectées**, construit sur une dérivation interne du moteur V5.9 (prototype intact). Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Les identifiants, libellés, teintes et associations aux ressources existantes sont configurables par instance ; les pages et frames externes sont pris en charge via [packs graphiques](docs/asset-packs.md). Voir [catalogues](docs/catalogues.md).
+**V6.6.0-alpha.0 — faces exposées des matières**, construit sur une dérivation interne du moteur V5.9 (prototype intact). Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Les identifiants, libellés, teintes et associations aux ressources existantes sont configurables par instance ; les pages et frames externes sont pris en charge via [packs graphiques](docs/asset-packs.md). Voir [catalogues](docs/catalogues.md).
 
 ## Développement
 
@@ -28,3 +28,5 @@ Voir les retours #17–19 dans [le contrat public](docs/public-api.md).
 Densité native par frame ×1/×2/×4 à empreinte logique inchangée : [packs graphiques](docs/asset-packs.md).
 
 Matières de surface opt-in, raccords à quatre voisins et 16 frames par matière : [contrat des packs](docs/asset-packs.md).
+
+Overlays optionnels des faces visibles des tuiles : [contrat des packs](docs/asset-packs.md).
