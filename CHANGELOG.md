@@ -1,3 +1,7 @@
+## 6.5.0-alpha.0 — matières de surface connectées
+
+Mode material, identifiants de matière indépendants, 16 masques de voisinage orthogonal. Empreinte strictement positive, aucune teinte héritée, alpha local, LOD et patch explicites. Le pack fournit les raccords préfabriqués ; pas de shader ni d'animation.
+
 ## 6.4.0-alpha.0 — densité des textures
 
 Option de densité par frame, pixels source et géométrie logique dissociés dans PixiJS et le culling. Compatibilité des anciens packs, extraction physique de frame inchangée et comparaison dans le consommateur. Pas de changement métier, de topologie ou de collision pour les sprites logiquement identiques.
