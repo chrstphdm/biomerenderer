@@ -1,11 +1,11 @@
 /* V6.1: PixiJS backend with instance-local scene/LOD/effects dependencies. */
 "use strict";
 const root=globalThis;
-const atlas=require('./atlas.js');
 const cameraAPI=require('./camera.js');
-const spatial=require('./spatial.js');
-module.exports=function createBackend(sceneAPI,lod,F){
-function loadImage(src){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Impossible de charger une texture'));image.src=src;});}
+const createSpatial=require('./spatial.js');
+module.exports=function createBackend(sceneAPI,lod,F,assets){
+const spatial=createSpatial(assets);
+function loadImage(page){return new Promise((resolve,reject)=>{const image=new Image();if(/^https?:\/\//i.test(page.src))image.crossOrigin='anonymous';image.onload=()=>{if(page.width!==undefined&&(image.naturalWidth!==page.width||image.naturalHeight!==page.height)){reject(new Error('Asset page dimensions do not match manifest'));return;}resolve(image);};image.onerror=()=>reject(new Error('Cannot load asset page'));image.src=page.src;});}
 class BiomeRenderer {
   static catalog=sceneAPI.catalog;
   static async create({container,PIXI=root.PIXI,background='#f5f0e7',camera={}}={}){
@@ -15,7 +15,9 @@ class BiomeRenderer {
     self.app=new PIXI.Application();
     await self.app.init({width:Math.max(1,container.clientWidth),height:Math.max(1,container.clientHeight),background,preference:'webgl',antialias:false,resolution:Math.min(root.devicePixelRatio||1,2),autoDensity:true,autoStart:false});
     try{
-      self.base=await Promise.all(atlas.pages.map(async src=>{const t=PIXI.Texture.from(await loadImage(src));t.source.scaleMode='nearest';return t;}));
+      // Track each allocated texture before loading the next page, including failure cleanup.
+      self.base=[];
+      for(const page of assets.pages){const t=PIXI.Texture.from(await loadImage(page));self.base.push(t);t.source.scaleMode='nearest';}
       self.textures=new Map();self.world=new PIXI.Container();self.app.stage.addChild(self.world);self.pulses=[];
       container.appendChild(self.app.canvas);self.app.canvas.setAttribute('role','img');self.app.canvas.style.display='block';
       self.listeners=new Map();self.on('cellHover',c=>{if(F.hover(self,c)){self.drawHover();self.app.render();}});
@@ -27,8 +29,8 @@ class BiomeRenderer {
   }
   texture(name){
     if(!this.textures.has(name)){
-      const f=atlas.frames[name];if(!f)throw new Error('Sprite manquant : '+name);
-      const [page,x,y,w,h]=f;this.textures.set(name,new this.PIXI.Texture({source:this.base[page].source,frame:new this.PIXI.Rectangle(x,y,w,h)}));
+      const f=assets.resolve(name);
+      const {page,x,y,width:w,height:h}=f;this.textures.set(name,new this.PIXI.Texture({source:this.base[page].source,frame:new this.PIXI.Rectangle(x,y,w,h)}));
     }return this.textures.get(name);
   }
   setScene(scene,options={}){
@@ -38,7 +40,7 @@ class BiomeRenderer {
   applyPlan(plan,transition=false){
     const started=performance.now();cancelAnimationFrame(this.raf);this.clearPrevious();this.hoverCell=null;if(this.hoverItem)this.hoverItem.destroy();this.hoverItem=null;const ms=transition?F.duration(this.lodOptions):0;if(ms&&this.plan){this.previous={world:this.world,start:performance.now(),ms};}else this.world.destroy({children:true});this.world=new this.PIXI.Container();this.app.stage.addChild(this.world);if(this.previous)this.app.stage.addChild(this.previous.world);this.items=new Map();this.indices=[];this.plan=plan;this.app.canvas.setAttribute('aria-label',plan.label);this.planMs=performance.now()-started;return this;
   }
-  makeItem(d){const P=this.PIXI;let item;if(d.sprite){item=new P.Sprite(this.texture(d.sprite));const f=atlas.frames[d.sprite];item.anchor.set(atlas.anchor[0]/f[3],atlas.anchor[1]/f[4]);item.scale.set(d.scale);item.alpha=d.alpha??1;if(d.tint)item.tint=d.tint;}else{item=new P.Text({text:d.text,style:{fontFamily:'monospace',fontSize:d.size,fontWeight:'bold',fill:'#ffffff',...(d.outline?{stroke:{color:'#253243',width:2}}:{})}});item.anchor.set(.5,.8);}item.position.set(d.x,d.y);return item;}
+  makeItem(d){const P=this.PIXI;let item;if(d.sprite){item=new P.Sprite(this.texture(d.sprite));const f=assets.resolve(d.sprite);item.anchor.set(f.anchor.x/f.width,f.anchor.y/f.height);item.scale.set(d.scale);item.alpha=d.alpha??1;if(d.tint)item.tint=d.tint;}else{item=new P.Text({text:d.text,style:{fontFamily:'monospace',fontSize:d.size,fontWeight:'bold',fill:'#ffffff',...(d.outline?{stroke:{color:'#253243',width:2}}:{})}});item.anchor.set(.5,.8);}item.position.set(d.x,d.y);return item;}
   cameraUpdated(){if(!this.basePlan)return;const start=performance.now();lod.refresh(this);const indices=spatial.query(this.plan,this.camera,this.culling);const visible=lod.visibleLabels({draws:indices.map(i=>this.plan.draws[i])},this.camera);const selected=indices.filter(i=>!this.plan.draws[i].screenSize||visible.has(this.plan.draws[i]));
     if(selected.length!==this.indices.length||selected.some((v,i)=>v!==this.indices[i])){const wanted=new Set(selected);for(const [i,item] of this.items)if(!wanted.has(i)){this.world.removeChild(item);item.destroy();this.items.delete(i);}this.world.removeChildren();for(const i of selected){if(!this.items.has(i))this.items.set(i,this.makeItem(this.plan.draws[i]));this.world.addChild(this.items.get(i));}this.indices=selected;}
     this.pulses=[];for(const i of selected){const d=this.plan.draws[i],item=this.items.get(i);if(d.screenSize)item.scale.set(1/this.camera.scale);if(d.pulse||d.ambient)this.pulses.push({item,d});}

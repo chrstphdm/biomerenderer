@@ -1,7 +1,10 @@
-import type { BiomeId, CameraState, CellSnapshot, CreateOptions, GroupSummary, LayerId, LayerValues, LODMode, LODState, ObjectId, Point, RendererEvents, RenderOptions, RenderStats, Scene, SceneInspection, VisualCatalog } from "./types.js";
+import type { AssetPack, BiomeId, CameraState, CellSnapshot, CreateOptions, GroupSummary, LayerId, LayerValues, LODMode, LODState, ObjectId, Point, RendererEvents, RenderOptions, RenderStats, Scene, SceneInspection, VisualCatalog } from "./types.js";
 export type * from "./types.js";
 import { builtInCatalog, defineCatalog } from "./catalog.js";
 export { builtInCatalog, defineCatalog } from "./catalog.js";
+import { createAssets, defineAssetPack } from "./assets.js";
+export { defineAssetPack, inspectAssetFrame, type ResolvedFrame } from "./assets.js";
+type Assets = ReturnType<typeof createAssets>;
 
 // Private runtime derived from V5.9; the reference prototype stays unchanged.
 declare function require(path: string): unknown;
@@ -40,15 +43,16 @@ type SceneEngine = {
   };
 };
 type LODEngine = { validate(options: unknown): unknown };
-const createSceneEngine = require("./internal/scene.js") as (catalog: VisualCatalog) => SceneEngine;
-const createEffects = require("./internal/effects.js") as (catalog: VisualCatalog) => unknown;
+const createSceneEngine = require("./internal/scene.js") as (catalog: VisualCatalog, assets?: Assets) => SceneEngine;
+const createEffects = require("./internal/effects.js") as (catalog: VisualCatalog, assets?: Assets) => unknown;
 const createLOD = require("./internal/lod.js") as (scene: SceneEngine,effects: unknown) => LODEngine;
-const createBackend = require("./internal/renderer.js") as (scene: SceneEngine,lod: LODEngine,effects: unknown) => {create(options: unknown): Promise<LegacyRenderer>};
-function runtime(catalog: VisualCatalog) {
-  const scene = createSceneEngine(catalog);
-  const effects = createEffects(catalog);
-  const lod = createLOD(scene,effects);
-  return {scene,lod,backend:createBackend(scene,lod,effects)};
+const createBackend = require("./internal/renderer.js") as (scene: SceneEngine,lod: LODEngine,effects: unknown,assets: Assets) => {create(options: unknown): Promise<LegacyRenderer>};
+function runtime(catalog: VisualCatalog,pack:AssetPack) {
+  const assets=createAssets(pack);
+  const scene=createSceneEngine(catalog,assets);
+  const effects=createEffects(catalog,assets);
+  const lod=createLOD(scene,effects);
+  return {scene,lod,backend:createBackend(scene,lod,effects,assets)};
 }
 
 export const API_VERSION = "6.1.0-alpha.0";
@@ -81,8 +85,9 @@ function cellSnapshot(cell: LegacyCell): CellSnapshot {
 }
 
 /** Pure inspection without DOM/GPU. Dimensions are world units, not cell counts. */
-export function inspectScene(scene: Scene, options: RenderOptions = {}, catalog: VisualCatalog = builtInCatalog): SceneInspection {
-  const engine = runtime(defineCatalog(catalog));
+export function inspectScene(scene: Scene, options: RenderOptions = {}, catalog: VisualCatalog = builtInCatalog,assetPack:AssetPack={version:1}): SceneInspection {
+  const pack=defineAssetPack(assetPack);
+  const engine=runtime(defineCatalog(catalog,pack),pack);
   const plan = engine.scene.compileScene(legacyScene(scene), legacyOptions(options,engine.lod));
   return { label: plan.label, width: plan.width, height: plan.height, origin: { ...plan.origin },
     activeCells: plan.hits.length, cells: plan.hits.map(cellSnapshot) };
@@ -95,14 +100,15 @@ export class BiomeRenderer {
   readonly #lod: LODEngine;
   readonly catalog: VisualCatalog;
   private constructor(engine: LegacyRenderer,lod: LODEngine,catalog: VisualCatalog) { this.#engine = engine; this.#lod = lod; this.catalog = catalog; }
-  static async create({ container, pixi, background, camera, catalog = builtInCatalog }: CreateOptions): Promise<BiomeRenderer> {
+  static async create({ container, pixi, background, camera, catalog = builtInCatalog,assetPack={version:1} }: CreateOptions): Promise<BiomeRenderer> {
     if (!container) throw new TypeError("A container is required");
     const module = pixi as { VERSION?: unknown; Application?: unknown } | null | undefined;
     if (module?.VERSION !== PIXI_VERSION || typeof module.Application !== "function") {
       throw new TypeError("Explicit PixiJS " + PIXI_VERSION + " module required");
     }
-    const snapshot = defineCatalog(catalog);
-    const { backend,lod } = runtime(snapshot);
+    const pack=defineAssetPack(assetPack);
+    const snapshot=defineCatalog(catalog,pack);
+    const {backend,lod}=runtime(snapshot,pack);
     const engine = await backend.create({ container, PIXI: pixi, background, camera: camera && { ...camera } });
     return new BiomeRenderer(engine,lod,snapshot);
   }

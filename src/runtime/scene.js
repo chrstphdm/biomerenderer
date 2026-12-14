@@ -1,6 +1,6 @@
 /* V6.1: instance-local catalogue; geometry and composition derived from V5.9. */
 "use strict";
-module.exports = function createSceneCompiler(config) {
+module.exports = function createSceneCompiler(config,assets) {
   const {biomes,layers:pollutants,objects:agents,defaultBiome}=config;
 
   const key=(x,y)=>`${x},${y}`;
@@ -118,7 +118,9 @@ module.exports = function createSceneCompiler(config) {
           if(!other||biomes[other.biome].sprite===biomes[c.biome].sprite)return;
           // Shared edge hash: identical profile on either side of the border.
           const variant=hash(Math.min(c.x,nx),Math.min(c.y,ny),seed+(dx!==0?173:379))%3;
-          borders.push(sprite(`transition/${biomes[c.biome].sprite}/${biomes[other.biome].sprite}/${dir}/${variant}`,0,0,1,{cellX:c.x,cellY:c.y,edge:dir}));
+          const name=`transition/${biomes[c.biome].sprite}/${biomes[other.biome].sprite}/${dir}/${variant}`;
+          if(assets&&!assets.has(name))return; // identical fallback art: no implicit border
+          borders.push(sprite(name,0,0,1,{cellX:c.x,cellY:c.y,edge:dir}));
         });
         if(options.grid!==false)grids.push(sprite('grid/overlay'));
       }
