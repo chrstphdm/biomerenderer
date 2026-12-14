@@ -57,6 +57,12 @@ module.exports = function createSceneCompiler(config,assets) {
   }
   function compileScene(scene={},options={}){
     object(scene,'scene');object(options,'options');validateTint(options);
+    if(options.symbolScale!==undefined){
+      const cfg=object(options.symbolScale,'symbolScale');
+      if(cfg.mode!=='value')throw new Error('symbolScale: mode value attendu');
+      const refs=object(cfg.reference??{},'symbolScale.reference');
+      for(const [t,n] of Object.entries(refs))if(!own(pollutants,t)||!Number.isFinite(n)||n<=0)throw new Error('symbolScale.reference : référence positive par catégorie connue');
+    }
     const biome=scene.biome??defaultBiome;if(!own(biomes,biome))throw new Error('Biome inconnu : '+biome);
     const seed=integer(scene.seed??1,'seed',-2147483648,2147483647);
     const mask=scene.shape;
@@ -96,6 +102,11 @@ module.exports = function createSceneCompiler(config,assets) {
       const local=input.biome??cells.get(k).biome;if(!own(biomes,local))throw new Error('Biome inconnu : '+local);
       if(input.effect!==undefined&&!['pulse','none'].includes(input.effect))throw new Error('Effet inconnu');
       cells.set(k,{x:input.x,y:input.y,biome:local,pollutants:{...p},agents:[...list],decoration:deco,highlight:input.highlight===true,effect:input.effect,label:input.label===undefined?'':String(input.label)});
+    }
+    const symbolRefs=Object.create(null);
+    if(options.symbolScale?.mode==='value'){
+      for(const c of cells.values())for(const [t,n] of Object.entries(c.pollutants))symbolRefs[t]=Math.max(symbolRefs[t]??0,n);
+      Object.assign(symbolRefs,options.symbolScale.reference??{});
     }
     const a=32,v=16,d=15,margin=18,ox=height*a+margin,oy=v+margin+Math.max(48,maxStacks*8+18);
     const ordered=[...cells.values()].sort((p,q)=>p.x+p.y-q.x-q.y||p.x-q.x);
@@ -140,7 +151,7 @@ module.exports = function createSceneCompiler(config,assets) {
       entries.forEach(([t,value],i)=>{
         const [x,y]=slotsByCount[entries.length][i],levels=Math.min(value,maxStacks),z=levels*8;
         if(pollutionStyle==='map')return;
-        if(pollutionStyle==='zones'){if(liquid&&pollutants[t].markerDensity==='sparse'&&!liquid.has(t+':'+key(c.x,c.y))&&options.labels!==true)return;const scale=entries.length===1?1:entries.length===2?.73:.55;const draws=[sprite(symbolName(t,c.x,c.y,seed),x,y,scale,{value,category:t})];if(options.labels===true)draws.push(label(value,x,y-12*scale,8));objectAt(x,y,draws);return;}
+        if(pollutionStyle==='zones'){if(liquid&&pollutants[t].markerDensity==='sparse'&&!liquid.has(t+':'+key(c.x,c.y))&&options.labels!==true)return;const slotScale=entries.length===1?1:entries.length===2?.73:.55;const scale=slotScale*(options.symbolScale?.mode==='value'?Math.max(.4,Math.min(1,value/symbolRefs[t])):1);const draws=[sprite(symbolName(t,c.x,c.y,seed),x,y,scale,{value,category:t})];if(options.labels===true)draws.push(label(value,x,y-12*scale,8));objectAt(x,y,draws);return;}
         if(options.shadows!==false)shadows.push(sprite('stack/shadow',x+2,y+2,width/10));
         const draws=[sprite(stackName(t,mode,levels,width),x,y,1,{z,value,category:t})];
         if(options.labels===true||value>maxStacks)draws.push(label(value,x,y-z-6,entries.length>=4?8:10));

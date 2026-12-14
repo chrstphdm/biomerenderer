@@ -4,9 +4,9 @@ const root=globalThis;
 const cameraAPI=require('./camera.js');
 const createSpatial=require('./spatial.js');
 const {createReusePool}=require('./reconcile.js');
+const {loadAssetPage}=require('../frame-image.js');
 module.exports=function createBackend(sceneAPI,lod,F,assets){
 const spatial=createSpatial(assets);
-function loadImage(page){return new Promise((resolve,reject)=>{const image=new Image();if(/^https?:\/\//i.test(page.src))image.crossOrigin='anonymous';image.onload=()=>{if(page.width!==undefined&&(image.naturalWidth!==page.width||image.naturalHeight!==page.height)){reject(new Error('Asset page dimensions do not match manifest'));return;}resolve(image);};image.onerror=()=>reject(new Error('Cannot load asset page'));image.src=page.src;});}
 class BiomeRenderer {
   static catalog=sceneAPI.catalog;
   static async create({container,PIXI=root.PIXI,background='#f5f0e7',camera={}}={}){
@@ -19,13 +19,19 @@ class BiomeRenderer {
       self.initialized=true;
       // Track each allocated texture before loading the next page, including failure cleanup.
       self.base=[];
-      for(const page of assets.pages){const t=PIXI.Texture.from(await loadImage(page));self.base.push(t);t.source.scaleMode='nearest';}
+      for(const page of assets.pages){const t=PIXI.Texture.from(await loadAssetPage(page));self.base.push(t);t.source.scaleMode='nearest';}
       self.textures=new Map();self.world=new PIXI.Container();self.app.stage.addChild(self.world);self.pulses=[];
       container.appendChild(self.app.canvas);self.app.canvas.setAttribute('role','img');self.app.canvas.style.display='block';
       self.listeners=new Map();self.on('cellHover',c=>{if(F.hover(self,c)){self.drawHover();self.app.render();}});
       self.camera.resize(self.app.screen.width,self.app.screen.height);
       self.detachNavigation=cameraAPI.attachNavigation(self,self.app.canvas);
       self.observer=new ResizeObserver(()=>{if(self.destroyed)return;self.app.renderer.resize(Math.max(1,container.clientWidth),Math.max(1,container.clientHeight));self.camera.resize(self.app.screen.width,self.app.screen.height);self.cameraUpdated();});self.observer.observe(container);
+      if(typeof root.matchMedia==='function'){
+        const media=root.matchMedia('(prefers-reduced-motion: reduce)');
+        const changed=()=>self.motionPreferenceChanged();
+        if(typeof media.addEventListener==='function'){media.addEventListener('change',changed);self.detachMotion=()=>media.removeEventListener('change',changed);}
+        else if(typeof media.addListener==='function'){media.addListener(changed);self.detachMotion=()=>media.removeListener(changed);}
+      }
       return self;
     }catch(error){try{self.destroy();}catch{/* preserve original error */}throw error;}
   }
@@ -84,7 +90,21 @@ class BiomeRenderer {
     this.world.scale.set(this.camera.scale);this.world.position.set(this.camera.x,this.camera.y);if(this.previous){this.previous.world.scale.set(this.camera.scale);this.previous.world.position.set(this.camera.x,this.camera.y);}this.drawHover();this.app.render();this.renderMs=performance.now()-start;this.animate();this.emit('cameraChange',this.getCamera());}
   clearPrevious(){if(this.previous){this.previous.world.destroy({children:true});this.previous=null;}}
   drawHover(){if(this.hoverItem){this.hoverItem.destroy();this.hoverItem=null;}if(!this.hoverCell)return;const h=this.hoverCell;this.hoverItem=this.makeItem({sprite:'highlight',x:h.cx,y:h.cy,scale:1,alpha:1});this.world.addChild(this.hoverItem);}
-  animate(){cancelAnimationFrame(this.raf);if(!this.pulses.length&&!this.previous)return;let last=-Infinity;const tick=t=>{if(this.destroyed)return;if(this.previous||t-last>=66){last=t;for(const {item,d} of this.pulses){const m=F.motion(d,t);item.alpha=m.alpha;item.position.set(d.x+m.dx,d.y+m.dy);}if(this.previous){const a=F.fade(this.previous.start,this.previous.ms,t);this.previous.world.alpha=a;if(a===0)this.clearPrevious();}this.app.render();}if(this.pulses.length||this.previous)this.raf=requestAnimationFrame(tick);};this.raf=requestAnimationFrame(tick);}
+  motionPreferenceChanged(){
+    if(this.destroyed||!this.plan)return;
+    const base=this.lodCache.get(this.lodLevel);if(!base)return;
+    // Keep view, source data, cached geometry, and last cell-patch statistics.
+    const lastPatch=this.lastPatch,hover=this.hoverCell;
+    this.applyPlan(F.decorate(base,this.lodOptions),false,false);
+    this.lastPatch=lastPatch;
+    if(hover)this.hoverCell=this.plan.hitIndex.get(`${hover.x},${hover.y}`)??null;
+    this.cameraUpdated();
+  }
+  animate(){cancelAnimationFrame(this.raf);if(F.reduced()){
+    this.clearPrevious();
+    for(const {item,d} of this.pulses){item.alpha=d.alpha??1;item.position.set(d.x,d.y);}
+    return;
+  }if(!this.pulses.length&&!this.previous)return;let last=-Infinity;const tick=t=>{if(this.destroyed)return;if(this.previous||t-last>=66){last=t;for(const {item,d} of this.pulses){const m=F.motion(d,t);item.alpha=m.alpha;item.position.set(d.x+m.dx,d.y+m.dy);}if(this.previous){const a=F.fade(this.previous.start,this.previous.ms,t);this.previous.world.alpha=a;if(a===0)this.clearPrevious();}this.app.render();}if(this.pulses.length||this.previous)this.raf=requestAnimationFrame(tick);};this.raf=requestAnimationFrame(tick);}
   getPerformance(){return {lastPatch:this.lastPatch?{...this.lastPatch}:null,compileMs:this.compileMs??0,renderMs:this.renderMs??0,draws:this.plan?.draws.length??0,visible:this.indices?.length??0,textures:this.textures.size,culling:this.culling,backend:'PixiJS',renderer:this.app.renderer?.name??this.app.renderer?.constructor?.name??'inconnu'};}
   setCulling(enabled){this.culling=!!enabled;this.cameraUpdated();return this;}
   hit(e){if(!this.plan)return null;const r=this.app.canvas.getBoundingClientRect();const point=this.screenToWorld((e.clientX-r.left)*this.camera.width/r.width,(e.clientY-r.top)*this.camera.height/r.height);const h=sceneAPI.pickCell(this.plan,point.x,point.y);return lod.hit(this.plan,h);}
@@ -94,7 +114,7 @@ class BiomeRenderer {
     if(this.destroyed)return;this.destroyed=true;let failure;
     const cleanup=fn=>{try{fn();}catch(error){failure??=error;}};
     cleanup(()=>cancelAnimationFrame(this.raf));cleanup(()=>this.observer?.disconnect());
-    cleanup(()=>this.detachNavigation?.());this.listeners?.clear();
+    cleanup(()=>this.detachNavigation?.());cleanup(()=>this.detachMotion?.());this.listeners?.clear();
     cleanup(()=>this.reusePool?.dispose());this.reusePool=null;
     let canvas;cleanup(()=>{if(this.initialized||this.app?.renderer)canvas=this.app.canvas;});
     cleanup(()=>this.app?.destroy({removeView:true},{children:true}));

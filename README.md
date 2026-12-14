@@ -2,7 +2,7 @@
 
 Bibliothèque de rendu isométrique pour navigateur de bureau. Aucune logique de propagation, de dépollution, de gameplay ou de Nextflow.
 
-**V6.2.0-alpha.0 — mises à jour de scène expérimentales**, construit sur une dérivation interne du moteur V5.9 (prototype intact). Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Les identifiants, libellés, teintes et associations aux ressources existantes sont configurables par instance ; les pages et frames externes sont pris en charge via [packs graphiques](docs/asset-packs.md). Voir [catalogues](docs/catalogues.md).
+**V6.3.1-alpha.0 — retours du consommateur**, construit sur une dérivation interne du moteur V5.9 (prototype intact). Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Les identifiants, libellés, teintes et associations aux ressources existantes sont configurables par instance ; les pages et frames externes sont pris en charge via [packs graphiques](docs/asset-packs.md). Voir [catalogues](docs/catalogues.md).
 
 ## Développement
 
@@ -22,3 +22,5 @@ Voir [le contrat public](docs/public-api.md), [AGENTS.md](AGENTS.md) et [LICENSE
 Mises à jour de cases, snapshots et réutilisation des objets visibles : [contrat V6.2](docs/scene-updates.md).
 
 Laboratoire V6.3 (mesures CPU reproductibles, sans changement de l'API V6.2) : [performance-lab](docs/performance-lab.md).
+
+Voir les retours #17–19 dans [le contrat public](docs/public-api.md).

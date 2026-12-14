@@ -1,6 +1,6 @@
 import * as PIXI from "pixi.js";
 import { kitchenPack } from "./kitchen-pack.js";
-import { BiomeRenderer, defineCatalog, type LODMode, type Scene } from "biomerenderer";
+import { BiomeRenderer, defineCatalog, renderFrame, type LODMode, type Scene } from "biomerenderer";
 
 const scene: Scene = {
   width: 10, height: 8, biome: "prairie", seed: 42, label: "Reference scene",
@@ -9,7 +9,7 @@ const scene: Scene = {
     { x: 7, y: 0, width: 3, height: 8, biome: "lac" },
   ],
   cells: [
-    { x: 3, y: 2, layers: { pfas: 8 }, objects: ["plantes"], label: "id:one" },
+    { x: 3, y: 2, layers: { pfas: 8 }, objects: ["plantes"], label: "id:one", effect:"pulse" },
     { x: 3, y: 3, layers: { metaux: 2, solvants: 5 }, label: "id:two" },
     { x: 4, y: 3, layers: { solvants: 4 } },
     { x: 5, y: 3, layers: { hydrocarbures: 6, microplastiques: 2 } },
@@ -53,7 +53,7 @@ async function mount() {
       selection.textContent = cell ? JSON.stringify(cell, null, 2) : "No active cell.";
       updateStatus();
     });
-    renderer.setScene(scene, { lod: "auto", layerStyle: "zones", ambientEffects: true, lodTransitionMs: 180 });
+    renderer.setScene(scene, { lod: "auto", layerStyle: "zones", ambientEffects: true, animate:true, symbolScale:{mode:"value",reference:{pfas:8}}, lodTransitionMs: 180 });
     renderer.on("lodChange", updateStatus);
     renderer.on("cameraChange", updateStatus);
     lod.value = "auto";
@@ -76,7 +76,7 @@ lod.onchange = () => {
 patch.onclick=()=>{
   if(!renderer)return;
   reduced=!reduced;
-  renderer.updateCells([{op:"replace",cell:{x:3,y:2,layers:{pfas:reduced?2:8},objects:["plantes"],label:"id:one"}}]);
+  renderer.updateCells([{op:"replace",cell:{x:3,y:2,layers:{pfas:reduced?2:8},objects:["plantes"],label:"id:one",effect:"pulse"}}]);
   updateStatus();
 };
 void mount();
@@ -139,3 +139,13 @@ customCreate.onclick=()=>{void mountCustom();};
 customDestroy.onclick=removeCustom;
 customFilter.onchange=()=>customDraw(true);
 void mountCustom();
+
+// Legends use the actual atlas image, without an extra GPU renderer.
+async function legend(){
+ const list=document.querySelector<HTMLElement>("#legend")!;
+ for(const [label,name,assetPack] of [["PFAS","symbol/pfas",undefined],["Metals","symbol/metaux",undefined],["Sauce","symbol/sauce-art",kitchenPack]] as const){
+  const item=document.createElement("span");item.textContent=label+" ";list.append(item);
+  try{const canvas=await renderFrame(name,{scale:1,...(assetPack?{assetPack}:{})});canvas.setAttribute("aria-hidden","true");item.prepend(canvas);}catch(error){item.append(String(error));}
+ }
+}
+void legend();

@@ -1,3 +1,7 @@
+## 6.3.1-alpha.0 — retours du consommateur
+
+Mouvement réduit dynamique, taille des symboles optionnelle, extraction de frame Canvas 2D sans GPU. Aucun changement de données ou de règles métier.
+
 ## 6.2.0-alpha.0 — mises à jour de scènes
 
 Lots replace/reset, snapshots, no-op, conservation de la caméra et du LOD, réutilisation des objets PixiJS identiques visibles et nettoyage renforcé. Recompilation CPU globale ; GPU à valider.
