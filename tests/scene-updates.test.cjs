@@ -34,9 +34,10 @@ test("reuse pool respects duplicates and destroys only unclaimed objects once",(
  assert.equal(pool.dispose(),1);assert.equal(pool.dispose(),0);assert.equal(n,1);
 });
 function mockPixi(){
+ const sprites=[];
  const counts={images:0,textureCreated:0,textureDestroyed:0,appDestroyed:0,objectsCreated:0,objectsDestroyed:0,observers:0};
  class Item{
-  constructor(){this.position=this.anchor=this.scale={set(){}};this.alpha=1;counts.objectsCreated++;}
+  constructor(texture){this.texture=texture;this.position=this.anchor=this.scale={set(){}};this.alpha=1;counts.objectsCreated++;}
   destroy(){assert.ok(!this.destroyed,"double object destroy");this.destroyed=true;this.parent?.removeChild(this);counts.objectsDestroyed++;}
  }
  class Container extends Item{
@@ -47,7 +48,7 @@ function mockPixi(){
   destroy(options){if(options?.children)for(const c of [...this.children])c.destroy(options);super.destroy();}
  }
  class Texture{
-  constructor(options={}){this.source=options.source??{};counts.textureCreated++;}
+  constructor(options={}){this.source=options.source??{};this.frame=options.frame;counts.textureCreated++;}
   static from(){return new Texture();}
   destroy(){assert.ok(!this.destroyed,"double texture destroy");this.destroyed=true;counts.textureDestroyed++;}
  }
@@ -57,11 +58,12 @@ function mockPixi(){
   render(){}
   destroy(){counts.appDestroyed++;this.stage?.destroy({children:true});}
  }
- const pixi={VERSION:"8.23.0",Application,Container,Texture,Sprite:Item,Text:Item,Rectangle:class{}};
+ class Sprite extends Item{constructor(texture){super(texture);this.anchor={set:(x,y)=>{this.anchorValue=[x,y];}};this.scale={set:s=>{this.scaleValue=s;}};this.position={set:(x,y)=>{this.positionValue=[x,y];}};sprites.push(this);}}
+ const pixi={VERSION:"8.23.0",Application,Container,Texture,Sprite,Text:Item,Rectangle:class{constructor(x,y,width,height){Object.assign(this,{x,y,width,height});}}};
  const container={clientWidth:800,clientHeight:600,children:[],appendChild(c){c.parent=this;this.children.push(c);},remove(c){this.children=this.children.filter(x=>x!==c);c.parent=null;}};
  const saved=new Map();
- for(const [k,v] of Object.entries({Image:class{set src(s){counts.images++;queueMicrotask(()=>this.onload());}},ResizeObserver:class{observe(){counts.observers++;}disconnect(){counts.observers--;}},requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}})){saved.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{configurable:true,writable:true,value:v});}
- return {pixi,container,counts,canvas,restore(){for(const [k,v] of saved){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}}};
+ for(const [k,v] of Object.entries({Image:class{set src(s){counts.images++;if(s==="./density.png"){this.naturalWidth=384;this.naturalHeight=128;}queueMicrotask(()=>this.onload());}},ResizeObserver:class{observe(){counts.observers++;}disconnect(){counts.observers--;}},requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}})){saved.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{configurable:true,writable:true,value:v});}
+ return {pixi,container,counts,canvas,sprites,restore(){for(const [k,v] of saved){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}}};
 }
 test("public renderer patches with actual backend control flow and mocked Pixi/DOM",async()=>{
  const m=mockPixi();
@@ -109,4 +111,27 @@ test("live preference change stops and restores effects, preserves camera and de
   reduce=false;for(const f of listeners)f();assert.ok(requests>initial);assert.equal(r.getPerformance().draws,draws);
   r.destroy();assert.equal(listeners.size,0);
  }finally{if(saved===undefined)delete globalThis.matchMedia;else globalThis.matchMedia=saved;m.restore();}
+});
+
+test("backend uses physical crop and inverse density scale, including patches",async()=>{
+ const m=mockPixi();
+ try{
+  const outputs=[];
+  for(const density of [1,2,4]){
+   const x=384-48*density,frame={page:0,x,y:0,width:48*density,height:32*density,anchor:{x:24*density,y:19*density},density};
+   const assetPack={version:1,pages:[{src:"./density.png",width:384,height:128}],frames:Object.fromEntries(["symbol/pfas","symbol/pfas/1","symbol/pfas/2"].map(n=>[n,frame]))};
+   const renderer=await BiomeRenderer.create({container:m.container,pixi:m.pixi,assetPack});
+   try{
+    const scene={width:1,height:1,cells:[{x:0,y:0,decoration:"none",layers:{pfas:12}}]};
+    renderer.setScene(scene,{lod:0,culling:false,labels:false,surfaceTint:"off",symbolScale:{mode:"value",reference:{pfas:12}}});
+    const pick=()=>m.sprites.filter(s=>!s.destroyed&&s.texture?.frame?.x===x&&s.texture.frame.width===48*density&&s.texture.frame.height===32*density);
+    const geometry=()=>{const found=pick();assert.equal(found.length,1);const s=found[0],f=s.texture.frame;assert.equal(s.scaleValue*density,renderer.getScene().cells[0].layers.pfas===12?1:.5);return {anchor:s.anchorValue,position:s.positionValue,width:f.width*s.scaleValue,height:f.height*s.scaleValue};};
+    const full=geometry();assert.equal(full.width,48);assert.equal(full.height,32);
+    renderer.updateCells([{op:"replace",cell:{x:0,y:0,decoration:"none",layers:{pfas:6}}}]);
+    const reduced=geometry();assert.equal(reduced.width,24);assert.equal(reduced.height,16);
+    outputs.push({full,reduced,camera:renderer.getCamera()});
+   }finally{renderer.destroy();}
+  }
+  assert.deepEqual(outputs[0],outputs[1]);assert.deepEqual(outputs[0],outputs[2]);assert.equal(m.container.children.length,0);
+ }finally{m.restore();}
 });
