@@ -36,3 +36,5 @@ Le contrat utilise des couches numériques et des objets. Les noms du catalogue 
 Prototype V5.9 inchangé, tests historiques et nouveaux tests du contrat, compilation stricte, smoke test navigateur sur la nouvelle entrée (à exécuter localement), notices de licences et lockfiles avant publication. Les fichiers lock ne sont pas encore générés dans cette PR : utiliser npm install pendant l'alpha puis committer le lock après résolution locale. Pas de fusion sans accord.
 
 V6.1.1 : assetPack en option de create, deuxième argument de defineCatalog et quatrième argument de inspectScene ; voir [packs graphiques](asset-packs.md).
+
+V6.2 : updateCells, getScene, getRenderOptions et lastPatch sont décrits dans [mises à jour](scene-updates.md). La recompilation CPU reste globale.

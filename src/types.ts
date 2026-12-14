@@ -101,7 +101,18 @@ export interface LODState {
   readonly draws: number;
   readonly aggregation: Aggregation;
 }
+/** Replace an entire explicit cell override, or restore its inherited defaults. */
+export type CellUpdate =
+  | { readonly op: "replace"; readonly cell: SceneCell }
+  | ({ readonly op: "reset" } & Point);
+export interface ReconcileStats {
+  readonly reused: number;
+  readonly created: number;
+  readonly discarded: number;
+}
 export interface RenderStats {
+  /** Display objects reconciled by the last effective cell update; null after setScene. */
+  readonly lastPatch: ReconcileStats | null;
   readonly compileMs: number;
   /** CPU-side duration, not GPU completion time or FPS. */
   readonly renderMs: number;

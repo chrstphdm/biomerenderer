@@ -22,6 +22,8 @@ const create = document.querySelector<HTMLButtonElement>("#create")!;
 const dispose = document.querySelector<HTMLButtonElement>("#destroy")!;
 const fit = document.querySelector<HTMLButtonElement>("#fit")!;
 const lod = document.querySelector<HTMLSelectElement>("#lod")!;
+const patch = document.querySelector<HTMLButtonElement>("#patch")!;
+let reduced = false;
 let renderer: BiomeRenderer | null = null;
 const original = JSON.stringify(scene);
 
@@ -29,13 +31,15 @@ function updateStatus() {
   if (!renderer) return;
   const stats = renderer.getPerformance();
   status.textContent = stats.backend + " · " + stats.renderer + " · LOD " + renderer.getLOD()?.level
-    + " · input unchanged: " + (JSON.stringify(scene) === original);
+    + " · input unchanged: " + (JSON.stringify(scene) === original)
+    + (stats.lastPatch ? " · last patch: "+stats.lastPatch.reused+" reused, "+stats.lastPatch.created+" created, "+stats.lastPatch.discarded+" discarded" : "");
 }
 function destroy() {
   renderer?.destroy();
   renderer = null;
   create.disabled = false;
-  dispose.disabled = fit.disabled = lod.disabled = true;
+  dispose.disabled = fit.disabled = lod.disabled = patch.disabled = true;
+  reduced = false;
   status.textContent = "Destroyed · canvases: " + container.querySelectorAll("canvas").length;
   selection.textContent = "Click a cell.";
 }
@@ -53,7 +57,7 @@ async function mount() {
     renderer.on("lodChange", updateStatus);
     renderer.on("cameraChange", updateStatus);
     lod.value = "auto";
-    dispose.disabled = fit.disabled = lod.disabled = false;
+    dispose.disabled = fit.disabled = lod.disabled = patch.disabled = false;
     updateStatus();
   } catch (error) {
     destroy();
@@ -67,6 +71,12 @@ fit.onclick = () => { renderer?.fitToView(); updateStatus(); };
 lod.onchange = () => {
   const mode: LODMode = lod.value === "auto" ? "auto" : Number(lod.value) as 0 | 1 | 2 | 3;
   renderer?.setLOD(mode);
+  updateStatus();
+};
+patch.onclick=()=>{
+  if(!renderer)return;
+  reduced=!reduced;
+  renderer.updateCells([{op:"replace",cell:{x:3,y:2,layers:{pfas:reduced?2:8},objects:["plantes"],label:"id:one"}}]);
   updateStatus();
 };
 void mount();

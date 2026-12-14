@@ -2,7 +2,7 @@
 
 Bibliothèque de rendu isométrique pour navigateur de bureau. Aucune logique de propagation, de dépollution, de gameplay ou de Nextflow.
 
-**V6.1.1-alpha.0 — packs graphiques expérimentaux**, construit sur une dérivation interne du moteur V5.9 (prototype intact). Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Les identifiants, libellés, teintes et associations aux ressources existantes sont configurables par instance ; les pages et frames externes sont pris en charge via [packs graphiques](docs/asset-packs.md). Voir [catalogues](docs/catalogues.md).
+**V6.2.0-alpha.0 — mises à jour de scène expérimentales**, construit sur une dérivation interne du moteur V5.9 (prototype intact). Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Les identifiants, libellés, teintes et associations aux ressources existantes sont configurables par instance ; les pages et frames externes sont pris en charge via [packs graphiques](docs/asset-packs.md). Voir [catalogues](docs/catalogues.md).
 
 ## Développement
 
@@ -18,3 +18,5 @@ npm run demo:build
 La démonstration historique est conservée sous [prototype/](prototype/README.md). Le build de la bibliothèque ne contient ni démonstrateur ni tests, uniquement les fichiers d'exécution et les déclarations TypeScript. PixiJS 8.23.0 est une dépendance pair exacte, fournie explicitement par l'application ; aucun CDN ou global n'est utilisé par la nouvelle API. L'aperçu Canvas reste distinct, pas un fallback silencieux dans la bibliothèque.
 
 Voir [le contrat public](docs/public-api.md), [AGENTS.md](AGENTS.md) et [LICENSE_REVIEW.md](LICENSE_REVIEW.md). Dépôt et package privés, aucune publication npm ou Pages avant validation. Le test consommateur installe l'archive npm réellement produite dans un projet Vite indépendant et vérifie son typage et son build. Pour le rendu GPU de cette nouvelle entrée, suivre [l'exemple](examples/consumer/README.md).
+
+Mises à jour de cases, snapshots et réutilisation des objets visibles : [contrat V6.2](docs/scene-updates.md).

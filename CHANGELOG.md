@@ -1,3 +1,7 @@
+## 6.2.0-alpha.0 — mises à jour de scènes
+
+Lots replace/reset, snapshots, no-op, conservation de la caméra et du LOD, réutilisation des objets PixiJS identiques visibles et nettoyage renforcé. Recompilation CPU globale ; GPU à valider.
+
 ## 6.1.1-alpha.0 — packs de ressources
 
 Pages externes, frames et anchors, familles avec fallback explicite. Résolution commune au backend et culling. Démonstrateur avec deux sprites originaux. GPU réel à valider.

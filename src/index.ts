@@ -1,10 +1,11 @@
-import type { AssetPack, BiomeId, CameraState, CellSnapshot, CreateOptions, GroupSummary, LayerId, LayerValues, LODMode, LODState, ObjectId, Point, RendererEvents, RenderOptions, RenderStats, Scene, SceneInspection, VisualCatalog } from "./types.js";
+import type { AssetPack, CellUpdate, BiomeId, CameraState, CellSnapshot, CreateOptions, GroupSummary, LayerId, LayerValues, LODMode, LODState, ObjectId, Point, RendererEvents, RenderOptions, RenderStats, Scene, SceneInspection, VisualCatalog } from "./types.js";
 export type * from "./types.js";
 import { builtInCatalog, defineCatalog } from "./catalog.js";
 export { builtInCatalog, defineCatalog } from "./catalog.js";
 import { createAssets, defineAssetPack } from "./assets.js";
 export { defineAssetPack, inspectAssetFrame, type ResolvedFrame } from "./assets.js";
 type Assets = ReturnType<typeof createAssets>;
+import { applyCellUpdates } from "./scene-state.js";
 
 // Private runtime derived from V5.9; the reference prototype stays unchanged.
 declare function require(path: string): unknown;
@@ -18,7 +19,8 @@ interface LegacyPlan {
   label: string; width: number; height: number; origin: Point; hits: LegacyCell[];
 }
 interface LegacyRenderer {
-  setScene(scene: unknown, options: unknown): unknown;
+  prepareScene(scene: unknown, options: unknown): unknown;
+  applyScene(prepared: unknown, options: unknown, reuse: boolean): unknown;
   fitToView(): unknown;
   getCamera(): CameraState;
   setCamera(state: Partial<Pick<CameraState, "x" | "y" | "scale">>): unknown;
@@ -55,7 +57,7 @@ function runtime(catalog: VisualCatalog,pack:AssetPack) {
   return {scene,lod,backend:createBackend(scene,lod,effects,assets)};
 }
 
-export const API_VERSION = "6.1.1-alpha.0";
+export const API_VERSION = "6.2.0-alpha.0";
 export const PIXI_VERSION = "8.23.0";
 const reference = createSceneEngine(builtInCatalog).catalog;
 export const referenceCatalog = Object.freeze({biomes:reference.biomes,layers:reference.pollutants,objects:reference.agents});
@@ -96,6 +98,9 @@ export function inspectScene(scene: Scene, options: RenderOptions = {}, catalog:
 /** The host owns the data and the container. Renderer operations never mutate them. */
 export class BiomeRenderer {
   #disposed = false;
+  #applying = false;
+  #scene: Scene | null = null;
+  #options: RenderOptions | null = null;
   readonly #engine: LegacyRenderer;
   readonly #lod: LODEngine;
   readonly catalog: VisualCatalog;
@@ -116,20 +121,53 @@ export class BiomeRenderer {
     if (this.#disposed) throw new Error("BiomeRenderer has been destroyed");
     return this.#engine;
   }
-  setScene(scene: Scene, options: RenderOptions = {}): this {
-    this.#live().setScene(legacyScene(scene), legacyOptions(options,this.#lod)); return this;
+  #mutable(): LegacyRenderer {
+    const engine=this.#live();
+    if(this.#applying)throw new Error("Cannot mutate renderer during a scene update callback");
+    return engine;
   }
-  fitToView(): this { this.#live().fitToView(); return this; }
+  #apply(scene:Scene,options:RenderOptions,reuse:boolean):this{
+    const engine=this.#mutable();
+    const converted=legacyOptions(options,this.#lod);
+    // Invalid scene/options fail before any state or display objects are replaced.
+    const prepared=engine.prepareScene(legacyScene(scene),converted);
+    this.#applying=true;
+    this.#scene=scene;this.#options=options;
+    try{engine.applyScene(prepared,converted,reuse);}
+    catch(error){
+      // A rendering or host-callback failure can leave a partly updated GPU scene.
+      // Fail closed rather than expose an inconsistent scene; the host can recreate.
+      this.#disposed=true;this.#scene=null;this.#options=null;
+      try{engine.destroy();}catch{/* preserve original failure */}
+      throw error;
+    }finally{this.#applying=false;}
+    return this;
+  }
+  setScene(scene: Scene, options: RenderOptions = {}): this {
+    return this.#apply(structuredClone(scene),structuredClone(options),false);
+  }
+  /** An independent snapshot of the last accepted scene, or null before setScene. */
+  getScene():Scene|null{this.#live();return structuredClone(this.#scene);}
+  getRenderOptions():RenderOptions|null{this.#live();return structuredClone(this.#options);}
+  /** Batched replacements/resets preserve topology and current view settings. */
+  updateCells(updates:readonly CellUpdate[]):this{
+    this.#mutable();
+    if(!this.#scene||!this.#options)throw new Error("Set a scene before updating cells");
+    const next=applyCellUpdates(this.#scene,updates);
+    if(!next.changed)return this;
+    return this.#apply(next.scene,{...this.#options,keepCamera:true},true);
+  }
+  fitToView(): this { this.#mutable().fitToView(); return this; }
   getCamera(): CameraState { return this.#live().getCamera(); }
-  setCamera(state: Partial<Pick<CameraState, "x" | "y" | "scale">>): this { this.#live().setCamera(state); return this; }
-  zoomAt(factor: number, x?: number, y?: number): this { this.#live().zoomAt(factor, x, y); return this; }
-  panBy(dx: number, dy: number): this { this.#live().panBy(dx, dy); return this; }
-  centerOn(x: number, y: number): this { this.#live().centerOn(x, y); return this; }
+  setCamera(state: Partial<Pick<CameraState, "x" | "y" | "scale">>): this { this.#mutable().setCamera(state); return this; }
+  zoomAt(factor: number, x?: number, y?: number): this { this.#mutable().zoomAt(factor, x, y); return this; }
+  panBy(dx: number, dy: number): this { this.#mutable().panBy(dx, dy); return this; }
+  centerOn(x: number, y: number): this { this.#mutable().centerOn(x, y); return this; }
   screenToWorld(x: number, y: number): Point { return this.#live().screenToWorld(x, y); }
   worldToScreen(x: number, y: number): Point { return this.#live().worldToScreen(x, y); }
-  setLOD(mode: LODMode): this { this.#live().setLOD(mode); return this; }
+  setLOD(mode: LODMode): this { this.#mutable().setLOD(mode); if(this.#options)this.#options={...this.#options,lod:mode}; return this; }
   getLOD(): LODState | null { return this.#live().getLOD(); }
-  setCulling(enabled: boolean): this { this.#live().setCulling(enabled); return this; }
+  setCulling(enabled: boolean): this { this.#mutable().setCulling(enabled); if(this.#options)this.#options={...this.#options,culling:!!enabled}; return this; }
   getPerformance(): RenderStats { return this.#live().getPerformance(); }
   on<K extends keyof RendererEvents>(name: K, callback: (event: RendererEvents[K]) => void): () => void {
     return this.#live().on(name, raw => {
@@ -142,7 +180,9 @@ export class BiomeRenderer {
   }
   destroy(): void {
     if (this.#disposed) return;
+    this.#mutable();
     this.#disposed = true;
+    this.#scene=null;this.#options=null;
     this.#engine.destroy();
   }
 }
