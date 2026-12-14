@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "biomerenderer": "file:../../biomerenderer-6.4.0-alpha.0.tgz",
+    "biomerenderer": "file:../../biomerenderer-6.5.0-alpha.0.tgz",
     "pixi.js": "8.23.0"
   },
   "devDependencies": {
