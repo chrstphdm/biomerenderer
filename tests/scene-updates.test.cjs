@@ -94,3 +94,19 @@ test("host callback failure during scene application fails closed",async()=>{
    assert.throws(()=>renderer.getScene(),/destroyed/);assert.equal(m.container.children.length,0);assert.equal(m.counts.appDestroyed,1);
  }finally{m.restore();}
 });
+
+test("live preference change stops and restores effects, preserves camera and detaches listener",async()=>{
+ const m=mockPixi();const saved=globalThis.matchMedia;
+ const listeners=new Set();let reduce=false,requests=0;
+ const media={get matches(){return reduce;},addEventListener(n,f){assert.equal(n,"change");listeners.add(f);},removeEventListener(n,f){listeners.delete(f);}};
+ globalThis.matchMedia=()=>media;globalThis.requestAnimationFrame=()=>++requests;
+ try{
+  const r=await BiomeRenderer.create({container:m.container,pixi:m.pixi});
+  r.setScene({width:1,height:1,cells:[{x:0,y:0,effect:"pulse",layers:{pfas:3}}]},{lod:0,animate:true,ambientEffects:true});
+  const camera=r.getCamera(),scene=r.getScene(),draws=r.getPerformance().draws,initial=requests;
+  assert.equal(listeners.size,1);assert.ok(initial>0);
+  reduce=true;for(const f of listeners)f();assert.equal(requests,initial);assert.ok(r.getPerformance().draws<draws);assert.deepEqual(r.getCamera(),camera);assert.deepEqual(r.getScene(),scene);
+  reduce=false;for(const f of listeners)f();assert.ok(requests>initial);assert.equal(r.getPerformance().draws,draws);
+  r.destroy();assert.equal(listeners.size,0);
+ }finally{if(saved===undefined)delete globalThis.matchMedia;else globalThis.matchMedia=saved;m.restore();}
+});

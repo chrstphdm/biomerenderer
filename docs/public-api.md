@@ -38,3 +38,11 @@ Prototype V5.9 inchangé, tests historiques et nouveaux tests du contrat, compil
 V6.1.1 : assetPack en option de create, deuxième argument de defineCatalog et quatrième argument de inspectScene ; voir [packs graphiques](asset-packs.md).
 
 V6.2 : updateCells, getScene, getRenderOptions et lastPatch sont décrits dans [mises à jour](scene-updates.md). La recompilation CPU reste globale.
+
+## V6.3.1 — retours du consommateur
+
+- #17 : les effets pulse restent fixes avec prefers-reduced-motion, les effets ambiants sont retirés et les fondus arrêtés. Un changement de préférence reconstruit uniquement le plan affiché depuis le cache LOD et rétablit les effets si la préférence est levée ; caméra et données restent intactes. L'écouteur est libéré à destroy. La boucle interne éventuelle de PixiJS n'a pas été mesurée ni modifiée.
+- #18 : `symbolScale: {mode:"value", reference:{pfas:10}}` applique au symbole de zones à LOD 0 un facteur linéaire borné à [0,4 ; 1] (valeur/référence), multiplié par l'échelle de son emplacement. Une référence absente utilise le maximum de la couche dans la scène entière, indépendamment du filtre. Les références explicites assurent une comparaison stable entre mises à jour ; les maxima automatiques peuvent changer. Pas d'effet sur les couleurs, données, nappes, stacks, map ou symboles agrégés LOD 1–3. Une longueur proportionnelle n'est pas une aire proportionnelle.
+- #19 : `await renderFrame("symbol/pfas", {scale:2, assetPack})` renvoie un HTMLCanvasElement contenant exactement le rectangle atlas (marges transparentes incluses), agrandi sans interpolation. Aucun PixiJS, aucune scène cachée, aucun WebGL. Même validation et chargement que le moteur, CORS nécessaire pour images distantes. Scale entier 1–8, dimensions de sortie limitées à 4096 par axe. Le consommateur possède le canvas et peut lui fournir un texte alternatif via la légende HTML. Pas de cache global ; conserver les résultats si nécessaire. Disponible dans le navigateur, pas en Node sans DOM. `inspectAssetFrame` reste la méthode pure pour les métadonnées.
+
+Le consommateur Vite démontre les trois fonctions. Les tests Node couvrent les invariants et la gestion du changement de préférence via mocks ; validation Chrome/PixiJS et revue des taches dans Zero Emit restent nécessaires.

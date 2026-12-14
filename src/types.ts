@@ -44,6 +44,8 @@ export interface RenderOptions {
   readonly layerStyle?: "zones" | "map" | "stacks";
   readonly layerFilter?: readonly LayerId[];
   readonly tintReferences?: LayerValues;
+  /** Optional linear relative symbol size at LOD 0 in zones style; independent of tint. */
+  readonly symbolScale?: Readonly<{mode:"value";reference?:LayerValues}>;
   readonly tintOpacity?: number;
   readonly tintFloor?: number;
   readonly surfaceTint?: "off" | "blend" | "segments";

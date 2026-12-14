@@ -4,6 +4,7 @@ import { builtInCatalog, defineCatalog } from "./catalog.js";
 export { builtInCatalog, defineCatalog } from "./catalog.js";
 import { createAssets, defineAssetPack } from "./assets.js";
 export { defineAssetPack, inspectAssetFrame, type ResolvedFrame } from "./assets.js";
+export { renderFrame, type FrameImageOptions } from "./frame-image.js";
 type Assets = ReturnType<typeof createAssets>;
 import { applyCellUpdates } from "./scene-state.js";
 
@@ -57,7 +58,7 @@ function runtime(catalog: VisualCatalog,pack:AssetPack) {
   return {scene,lod,backend:createBackend(scene,lod,effects,assets)};
 }
 
-export const API_VERSION = "6.2.0-alpha.0";
+export const API_VERSION = "6.3.1-alpha.0";
 export const PIXI_VERSION = "8.23.0";
 const reference = createSceneEngine(builtInCatalog).catalog;
 export const referenceCatalog = Object.freeze({biomes:reference.biomes,layers:reference.pollutants,objects:reference.agents});
