@@ -1,3 +1,7 @@
+## 6.1.1-alpha.0 — packs de ressources
+
+Pages externes, frames et anchors, familles avec fallback explicite. Résolution commune au backend et culling. Démonstrateur avec deux sprites originaux. GPU réel à valider.
+
 ## 6.1.0-alpha.0 — catalogue par instance
 
 Identifiants logiques distincts des sprites, teintes et effets configurables. Parité du plan de rendu de référence testée. Atlas existant uniquement.

@@ -55,7 +55,7 @@ function runtime(catalog: VisualCatalog,pack:AssetPack) {
   return {scene,lod,backend:createBackend(scene,lod,effects,assets)};
 }
 
-export const API_VERSION = "6.1.0-alpha.0";
+export const API_VERSION = "6.1.1-alpha.0";
 export const PIXI_VERSION = "8.23.0";
 const reference = createSceneEngine(builtInCatalog).catalog;
 export const referenceCatalog = Object.freeze({biomes:reference.biomes,layers:reference.pollutants,objects:reference.agents});

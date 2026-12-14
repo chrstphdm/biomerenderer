@@ -15,3 +15,5 @@ Ouvrir l'URL locale donnée par Vite dans Chrome. Vérifier que le statut indiqu
 ## Catalogue V6.1
 
 Le second canvas utilise des identifiants counter/table, sauce/dough et ingredient, avec l'atlas de référence. Les deux couches partagent un sprite mais conservent leurs teintes et quantités distinctes. Filtrer sauce/dough, cliquer la case (1,1) et vérifier que les deux valeurs restent visibles dans les données. Détruire le second canvas sans affecter le premier, puis le recréer. Ce n'est pas un nouveau catalogue d'illustrations culinaires.
+
+V6.1.1 : le deuxième canvas charge une page PNG originale (carotte et pot de sauce) via kitchen-pack.ts. Vérifier les vrais sprites, les ancrages, l'isolation, le zoom et la destruction d'une instance sans affecter l'autre.

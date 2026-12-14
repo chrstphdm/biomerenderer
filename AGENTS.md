@@ -19,3 +19,5 @@ Coordination : [PR #50](https://github.com/chrstphdm/zeroemit/pull/50), [issue #
 Lire docs/public-api.md. Ne pas modifier le prototype historique pour contourner un test de l'API. Les types et contrats publics sont dans src/ ; les détails V5.9 sont privés. Ne pas annoncer un catalogue arbitraire ni une validation GPU de l'API sans preuves. Toute évolution incompatible nécessite un changement de version et des tests de migration.
 
 V6.1 : lire docs/catalogues.md. Ne jamais agréger par identifiant de sprite : seul l'identifiant logique du catalogue compte. Les fichiers src/runtime dérivent de V5.9 ; préserver les tests de parité et l'archive prototype.
+
+V6.1.1 : lire docs/asset-packs.md ; garder la résolution de ressources identique pour culling et rendu. Aucun fallback de famille implicite, aucun nouveau métier.

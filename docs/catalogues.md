@@ -27,3 +27,5 @@ Le catalogue est validé, copié et figé par instance. Sans catalogue, builtInC
 Limites de cet incrément : **cinq couches au maximum**, jusqu'à 64 biomes/objets, géométrie et atlas de référence inchangés. Le champ color teinte les nappes, pas les pictogrammes ou piles précalculées. Deux biomes qui partagent le même sprite n'ont pas de raccord graphique entre eux. Des identifiants arbitraires ne signifient pas que de nouveaux sprites sont disponibles : pas encore d'import de pages PNG ni de nouvelles familles d'art. Le moteur ne doit pas interpréter les noms culinaires. Le catalogue de référence est inchangé ; les nouveaux modules internes dérivent de V5.9 et les tests de parité surveillent cette dérivation. Une nouvelle ressource graphique et les limites de densité nécessiteront un incrément séparé.
 
 Ne pas publier ou intégrer avant validation navigateur de cette nouvelle entrée, et validation de la PR #5. Voir #7.
+
+V6.1.1 : les nouveaux identifiants de familles graphiques et frames externes sont décrits dans [packs graphiques](asset-packs.md) ; les limites ci-dessus sur l'atlas concernent V6.1.0.
