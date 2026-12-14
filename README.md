@@ -10,10 +10,11 @@ Bibliothèque de rendu isométrique pour navigateur de bureau. Aucune logique de
 npm install
 npm test
 npm run build
+npm run test:consumer
 mkdir -p site
 npm run demo:build
 ```
 
 La démonstration historique est conservée sous [prototype/](prototype/README.md). Le build de la bibliothèque ne contient ni démonstrateur ni tests, uniquement les fichiers d'exécution et les déclarations TypeScript. PixiJS 8.23.0 est une dépendance pair exacte, fournie explicitement par l'application ; aucun CDN ou global n'est utilisé par la nouvelle API. L'aperçu Canvas reste distinct, pas un fallback silencieux dans la bibliothèque.
 
-Voir [le contrat public](docs/public-api.md), [AGENTS.md](AGENTS.md) et [LICENSE_REVIEW.md](LICENSE_REVIEW.md). Dépôt et package privés, aucune publication npm ou Pages avant validation. Les tests Node ne prouvent pas le rendu GPU de cette nouvelle entrée.
+Voir [le contrat public](docs/public-api.md), [AGENTS.md](AGENTS.md) et [LICENSE_REVIEW.md](LICENSE_REVIEW.md). Dépôt et package privés, aucune publication npm ou Pages avant validation. Le test consommateur installe l'archive npm réellement produite dans un projet Vite indépendant et vérifie son typage et son build. Pour le rendu GPU de cette nouvelle entrée, suivre [l'exemple](examples/consumer/README.md).

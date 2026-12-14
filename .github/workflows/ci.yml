@@ -15,4 +15,4 @@ jobs:
           node-version-file: .nvmrc
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test
-      - run: npm pack --dry-run --ignore-scripts
+      - run: npm run test:consumer

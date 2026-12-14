@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiomeRenderer — package consumer</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; margin: 20px; color: #23323a; }
+    main { max-width: 1120px; margin: auto; }
+    h1 { font-size: 22px; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    button, select { font: inherit; padding: 6px 10px; }
+    #map { width: 100%; height: 550px; border: 1px solid #b1b8b2; background: #f5f0e7; }
+    output, pre { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>BiomeRenderer · installed-package smoke test</h1>
+    <p>Real PixiJS backend. No global, no CDN, no Canvas fallback.</p>
+    <div class="controls">
+      <button id="create" type="button">Create renderer</button>
+      <button id="destroy" type="button" disabled>Destroy</button>
+      <button id="fit" type="button" disabled>Fit</button>
+      <label>LOD <select id="lod" disabled><option value="auto">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+    </div>
+    <output id="status" role="status">Not initialized</output>
+    <div id="map"></div>
+    <pre id="selection" aria-label="Selected cell">Click a cell.</pre>
+    <script type="module" src="/main.ts"></script>
+  </main>
+</body>
+</html>

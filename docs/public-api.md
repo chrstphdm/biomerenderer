@@ -29,8 +29,8 @@ Le contrat utilise des couches numériques et des objets. Les noms du catalogue 
 - getLOD/setLOD et getPerformance/setCulling : les temps sont des mesures côté CPU, pas des mesures GPU.
 - on(cellClick/cellHover/cameraChange/lodChange) renvoie un désabonnement ; snapshots indépendants. destroy est idempotent ; les autres opérations après destruction échouent explicitement.
 - Agrégation par présence par défaut. sum n'est autorisé que si l'application sait les unités additives ; les totaux restent des chaînes décimales exactes. Les filtres d'affichage ne retirent aucune donnée des snapshots.
-- L'entrée du package est CommonJS compilée avec déclarations TypeScript. Vérifier un consommateur bundlé (Vite/Svelte) avec PixiJS réel avant intégration. Le package ne publie pas les modules internes comme API publique.
+- L'entrée du package est CommonJS compilée avec déclarations TypeScript. La CI compile un consommateur Vite séparé à partir du tarball npm. Vérifier ce consommateur avec PixiJS réel dans Chrome avant intégration. Le package ne publie pas les modules internes comme API publique.
 
 ## Critères V6.0
 
-Prototype V5.9 inchangé, tests historiques et nouveaux tests du contrat, compilation stricte, smoke test navigateur sur la nouvelle entrée (à exécuter localement), revue des licences et lockfile avant publication. Le fichier lock n'est pas encore généré dans cette PR : utiliser npm install pendant l'alpha puis committer le lock après résolution locale. Pas de fusion sans accord.
+Prototype V5.9 inchangé, tests historiques et nouveaux tests du contrat, compilation stricte, smoke test navigateur sur la nouvelle entrée (à exécuter localement), notices de licences et lockfiles avant publication. Les fichiers lock ne sont pas encore générés dans cette PR : utiliser npm install pendant l'alpha puis committer le lock après résolution locale. Pas de fusion sans accord.
