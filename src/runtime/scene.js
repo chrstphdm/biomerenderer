@@ -163,7 +163,7 @@ module.exports = function createSceneCompiler(config,assets) {
         else {const rgb=[1,3,5].map(k=>Math.round(colors.reduce((a,c)=>a+parseInt(c.slice(k,k+2),16),0)/colors.length));const color='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');tints.push(sprite('tint/1/0',0,0,1,{tint:color,alpha:tintOpacity,cellX:c.x,cellY:c.y}));}
       }
       if(c.decoration!=='none'&&pollutionStyle!=='map'){
-        const decor=sprite(`decor/${biomes[c.biome].sprite}/${n}/${compact?1:0}`,0,0,1,{cellX:c.x,cellY:c.y});
+        const decor=sprite(`decor/${biomes[c.biome].sprite}/${n}/${compact?1:0}`,0,0,1,{cellX:c.x,cellY:c.y,...(c.decoration==='compact'?{compactDecal:true}:{})});
         if(compact)ground.push(decor);else objectAt(0,2,[decor]);
       }
       if(c.highlight)ground.push(sprite('highlight'));
