@@ -23,3 +23,5 @@ V6.1 : lire docs/catalogues.md. Ne jamais agréger par identifiant de sprite : s
 V6.1.1 : lire docs/asset-packs.md ; garder la résolution de ressources identique pour culling et rendu. Aucun fallback de famille implicite, aucun nouveau métier.
 
 V6.2 : lire docs/scene-updates.md. Le moteur ne calcule aucun changement métier ; les lots explicites sont fournis par le consommateur. Ne pas annoncer une recompilation CPU locale ni des performances GPU sans mesure.
+
+V6.3 : lire docs/performance-lab.md ; comparer les timings seulement sur matériel/configuration comparables, ne pas confondre temps CPU et GPU. Pas de seuil temporel CI sur runner partagé.

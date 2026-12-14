@@ -20,3 +20,5 @@ La démonstration historique est conservée sous [prototype/](prototype/README.m
 Voir [le contrat public](docs/public-api.md), [AGENTS.md](AGENTS.md) et [LICENSE_REVIEW.md](LICENSE_REVIEW.md). Dépôt et package privés, aucune publication npm ou Pages avant validation. Le test consommateur installe l'archive npm réellement produite dans un projet Vite indépendant et vérifie son typage et son build. Pour le rendu GPU de cette nouvelle entrée, suivre [l'exemple](examples/consumer/README.md).
 
 Mises à jour de cases, snapshots et réutilisation des objets visibles : [contrat V6.2](docs/scene-updates.md).
+
+Laboratoire V6.3 (mesures CPU reproductibles, sans changement de l'API V6.2) : [performance-lab](docs/performance-lab.md).
