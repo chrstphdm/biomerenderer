@@ -151,3 +151,5 @@ async function legend(){
 void legend();
 
 import "./density.js";
+
+import "./material.js";
