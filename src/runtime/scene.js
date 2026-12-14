@@ -163,7 +163,7 @@ module.exports = function createSceneCompiler(config,assets) {
         else {const rgb=[1,3,5].map(k=>Math.round(colors.reduce((a,c)=>a+parseInt(c.slice(k,k+2),16),0)/colors.length));const color='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');tints.push(sprite('tint/1/0',0,0,1,{tint:color,alpha:tintOpacity,cellX:c.x,cellY:c.y}));}
       }
       if(c.decoration!=='none'&&pollutionStyle!=='map'){
-        const decor=sprite(`decor/${biomes[c.biome].sprite}/${n}/${compact?1:0}`,0,0,1,{cellX:c.x,cellY:c.y});
+        const decor=sprite(`decor/${biomes[c.biome].sprite}/${n}/${compact?1:0}`,0,0,1,{cellX:c.x,cellY:c.y,...(c.decoration==='compact'?{compactDecal:true}:{})});
         if(compact)ground.push(decor);else objectAt(0,2,[decor]);
       }
       if(c.highlight)ground.push(sprite('highlight'));
@@ -190,7 +190,9 @@ module.exports = function createSceneCompiler(config,assets) {
     // Ground decals must not be hidden by later adjacent tile strokes.
     const base=ground.filter(d=>d.sprite.startsWith('ground/')), decals=ground.filter(d=>!d.sprite.startsWith('ground/'));
     const hitIndex=new Map(hits.map(h=>[key(h.x,h.y),h]));if(pollutionStyle!=='stacks'||tintMode==='material')for(const d of zones(hits,hitIndex,0,options))tints.push(d);
-    return {pollutionStyle,seed,width:(width+height)*a+2*margin,height:(width+height)*v+oy+d+margin,draws:base.concat(borders,tints,grids,decals,shadows,objects.flatMap(o=>o.draws)),hits,hitIndex,origin:{x:ox,y:oy},label:String(scene.label??biomes[biome].label)};
+    const compactDecals=tintMode==='material'?decals.filter(d=>d.sprite.startsWith('decor/')):[];
+    const upperDecals=tintMode==='material'?decals.filter(d=>!d.sprite.startsWith('decor/')):decals;
+    return {pollutionStyle,seed,width:(width+height)*a+2*margin,height:(width+height)*v+oy+d+margin,draws:base.concat(borders,compactDecals,tints,grids,upperDecals,shadows,objects.flatMap(o=>o.draws)),hits,hitIndex,origin:{x:ox,y:oy},label:String(scene.label??biomes[biome].label)};
   }
 
   function pickCell(plan,x,y){if(plan.hitIndex&&plan.origin){const u=(x-plan.origin.x)/32,v=(y-plan.origin.y)/16;const ix=Math.round((v+u)/2),iy=Math.round((v-u)/2);let best=null;for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){const h=plan.hitIndex.get(key(i,j));if(h&&Math.abs(x-h.cx)/32+Math.abs(y-h.cy)/16<=1&&(!best||h.x+h.y>best.x+best.y||h.x+h.y===best.x+best.y&&h.x>best.x))best=h;}return best;}for(let i=plan.hits.length-1;i>=0;i--){const h=plan.hits[i];if(Math.abs(x-h.cx)/32+Math.abs(y-h.cy)/16<=1)return h;}return null;}

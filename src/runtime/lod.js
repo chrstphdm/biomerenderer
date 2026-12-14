@@ -9,7 +9,7 @@ function compile(base,level,options={}){
  const {aggregate}=validate(options);if(!sizes[level])throw new Error('LOD invalide');if(level===0)return {...base,lod:0,blockSize:1,groups:[],groupByCell:new Map(),aggregate};
  const size=sizes[level], groups=new Map(),groupByCell=new Map();
  for(const c of base.hits){const x=Math.floor(c.x/size)*size,y=Math.floor(c.y/size)*size,k=`${x},${y}`;if(!groups.has(k))groups.set(k,{x,y,size,members:[]});groups.get(k).members.push(c);}
- const ground=[],tints=[],objects=[],labels=[],effects=[];let order=0;
+ const ground=[],compactDecals=[],tints=[],objects=[],labels=[],effects=[];let order=0;
 
  // Keep exact tile footprint and transitions at all scales. Remove per-cell grid and decorations.
  for(const d of base.draws){if(d.sprite?.startsWith('ground/')){const name=d.sprite.replace(/\/1$/,'/0');ground.push({...d,sprite:name});}else if(d.sprite?.startsWith('transition/'))ground.push(d);else if(d.sprite?.startsWith('tint/'))tints.push(d);else if(d.sprite==='highlight'||d.sprite==='pulse')effects.push(d);}
@@ -29,7 +29,11 @@ function compile(base,level,options={}){
        // A few spatially distributed silhouettes form a grove instead of isolated tiny details.
        const selected=[nearest(candidates)], limit=Math.min(level,candidates.length,Math.max(1,Math.ceil(members.length/(size*size/level))));
        while(selected.length<limit){const distance=c=>Math.min(...selected.map(p=>(p.x-c.x)**2+(p.y-c.y)**2));const next=candidates.filter(c=>!selected.includes(c)).reduce((best,c)=>!best||distance(c)>distance(best)?c:best,null);selected.push(next);}
-       for(const c of selected){const d=base.drawsByCell.get(`${c.x},${c.y}`),scale=Math.min(1+level*.45,Math.max(1,(c.cy-8)/48));obj(c,[{...d,scale}]);}
+       for(const c of selected){const d=base.drawsByCell.get(`${c.x},${c.y}`);
+         // Compact terrain decals keep their tile footprint and remain below all layer draws.
+         if(d.sprite.endsWith('/1')&&(d.compactDecal===true||options.surfaceTint==='material'))compactDecals.push(d);
+         else {const scale=Math.min(1+level*.45,Math.max(1,(c.cy-8)/48));obj(c,[{...d,scale}]);}
+       }
      }
    }
    const categories={};const agentCounts={};const occupied=[];
@@ -46,7 +50,7 @@ function compile(base,level,options={}){
    for(const t of Object.keys(S.catalog.agents).filter(t=>agentCounts[t]&&base.pollutionStyle!=='map')){const c=nearest(g.members.filter(c=>c.agents.includes(t)));obj(c,[sprite(S.objectName(t),c,0,9,Math.min(1.65,1+level*.2))],9);}
  }
  objects.sort((a,b)=>a.depth-b.depth||a.x-b.x||a.order-b.order);
- return {...base,lod:level,blockSize:size,aggregate,groups:output,groupByCell,draws:ground.concat(tints,effects,objects.flatMap(o=>o.draws),labels)};
+ return {...base,lod:level,blockSize:size,aggregate,groups:output,groupByCell,draws:ground.concat(compactDecals,tints,effects,objects.flatMap(o=>o.draws),labels)};
 }
 // Same deterministic screen-space label policy for both backends. Details remain in hit payload.
 function visibleLabels(plan,camera){const result=new Set(),bins=new Map(),cell=32;
