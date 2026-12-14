@@ -1,0 +1,38 @@
+name: RC dependency evidence
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install locked renderer and consumer dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:consumer
+      - name: Collect lockfiles and notices
+        run: |
+          mkdir -p .zeroemit/dependency-evidence
+          node scripts/dependency-evidence.cjs
+          cp package-lock.json .zeroemit/dependency-evidence/root-lock.json
+          cp examples/consumer/package-lock.json .zeroemit/dependency-evidence/consumer-lock.json
+          git diff --exit-code -- package-lock.json examples/consumer/package-lock.json
+      - name: Verify the resolved root installation
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-evidence
+          path: .zeroemit/dependency-evidence/
+          include-hidden-files: true
+          if-no-files-found: error
