@@ -27,3 +27,5 @@ V6.2 : lire docs/scene-updates.md. Le moteur ne calcule aucun changement métier
 V6.3 : lire docs/performance-lab.md ; comparer les timings seulement sur matériel/configuration comparables, ne pas confondre temps CPU et GPU. Pas de seuil temporel CI sur runner partagé.
 
 V6.4 : lire la section densité de docs/asset-packs.md. Garder source pixels et géométrie monde séparés, diviser l'échelle de dessin ET les limites de culling par la même densité. Ne pas modifier le prototype, ni annoncer que des sprites logiquement trop grands sont pris en charge.
+
+V6.5 : lire le contrat de matières dans docs/asset-packs.md. Les 16 slots restent des ressources purement graphiques, aucune propagation. Une matière ne couvre que les cellules positives de sa couche ; ne pas assimiler les anciens halos à des données.

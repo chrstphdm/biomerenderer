@@ -18,7 +18,7 @@ function compile(base,level,options={}){
  const output=[],visible=S.displayCategories(options),markerBins=new Map();
  function markerBox(c,dx,dy,scale){return {x:c.cx+dx-24*scale,y:c.cy+dy-19*scale,w:48*scale,h:30*scale};}
  function markerKeys(b){const ks=[];for(let y=Math.floor(b.y/128);y<=Math.floor((b.y+b.h)/128);y++)for(let x=Math.floor(b.x/128);x<=Math.floor((b.x+b.w)/128);x++)ks.push(`${x},${y}`);return ks;}
- function reserveMarker(c,dx,dy,scale){const b=markerBox(c,dx,dy,scale),ks=markerKeys(b);if(ks.some(k=>(markerBins.get(k)??[]).some(a=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y)))return false;for(const k of ks){if(!markerBins.has(k))markerBins.set(k,[]);markerBins.get(k).push(b);}return true;}if(base.pollutionStyle!=='stacks')for(const d of S.zones(base.hits,base.hitIndex,level,options))tints.push(d);
+ function reserveMarker(c,dx,dy,scale){const b=markerBox(c,dx,dy,scale),ks=markerKeys(b);if(ks.some(k=>(markerBins.get(k)??[]).some(a=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y)))return false;for(const k of ks){if(!markerBins.has(k))markerBins.set(k,[]);markerBins.get(k).push(b);}return true;}if(base.pollutionStyle!=='stacks'||options.surfaceTint==='material')for(const d of S.zones(base.hits,base.hitIndex,level,options))tints.push(d);
  for(const g of groups.values()){
    const terrain={};for(const c of g.members)(terrain[c.biome]??=[]).push(c);
    // One representative decor per present terrain per group, on an actual member cell.
