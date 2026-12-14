@@ -33,7 +33,12 @@ export function defineCatalog(input: VisualCatalog, pack:AssetPack={version:1}):
     if (def.markerDensity !== undefined && def.markerDensity !== "all" && def.markerDensity !== "sparse") throw new TypeError("Invalid marker density: " + key);
     if (def.ambient !== undefined && typeof def.ambient !== "boolean") throw new TypeError("Invalid ambient flag: " + key);
     if (def.ambient === true && !assets.has("effect/"+String(def.sprite))) throw new TypeError("No ambient sprite for " + key);
-    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as string,color:def.color,markerDensity:(def.markerDensity ?? "all") as "all"|"sparse",ambient:def.ambient === true})];
+    if(def.material!==undefined){
+      if(typeof def.material!=="string")throw new TypeError("Invalid material identifier: "+key);
+      id(def.material);
+      for(let mask=0;mask<16;mask++)if(!assets.has("material/"+def.material+"/"+mask))throw new TypeError("Missing material frame: "+def.material+"/"+mask);
+    }
+    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as string,color:def.color,...(def.material===undefined?{}:{material:def.material}),markerDensity:(def.markerDensity ?? "all") as "all"|"sparse",ambient:def.ambient === true})];
   }));
   const objects = Object.fromEntries(entries(input.objects,"objects",64).map(([key,def]) => {
     if (!assets.hasFamily("objects",def.sprite)) throw new TypeError("Unknown object sprite: " + String(def.sprite));
