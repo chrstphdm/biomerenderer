@@ -8,7 +8,7 @@ export type ObjectId = string;
 export interface VisualCatalog {
   readonly defaultBiome: BiomeId;
   readonly biomes: Readonly<Record<BiomeId, Readonly<{label:string; sprite:string}>>>;
-  readonly layers: Readonly<Record<LayerId, Readonly<{label:string; sprite:string; color:string; markerDensity?:"all"|"sparse"; ambient?:boolean}>>>;
+  readonly layers: Readonly<Record<LayerId, Readonly<{label:string; sprite:string; color:string; markerDensity?:"all"|"sparse"; ambient?:boolean; material?:string}>>>;
   readonly objects: Readonly<Record<ObjectId, Readonly<{label:string; sprite:string}>>>;
 }
 export type LayerValues = Readonly<Partial<Record<LayerId, number>>>;
@@ -48,7 +48,8 @@ export interface RenderOptions {
   readonly symbolScale?: Readonly<{mode:"value";reference?:LayerValues}>;
   readonly tintOpacity?: number;
   readonly tintFloor?: number;
-  readonly surfaceTint?: "off" | "blend" | "segments";
+  /** Material mode uses declared texture frames on explicitly occupied cells only. */
+  readonly surfaceTint?: "off" | "blend" | "segments" | "material";
   readonly stackMode?: "blocks" | "volume";
   readonly maxStacks?: number;
   readonly lod?: LODMode;
