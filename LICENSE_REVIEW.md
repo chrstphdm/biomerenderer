@@ -14,4 +14,4 @@ La démo BiomeRenderer référence PixiJS 8.23.0 par CDN ; le bundle de PixiJS n
 - [x] **Décision du propriétaire** (2026-12-14) : Apache-2.0.
 - [ ] Passage en public, puis Pages (Settings > Pages > Source : GitHub Actions) et lancement manuel du workflow.
 - [ ] Aucune publication npm pour l'instant.
-- [ ] Avant publication : ajouter l'empreinte d'intégrité (SRI) au chargement de PixiJS depuis le CDN, ou empaqueter PixiJS avec sa licence MIT. Empreinte de `pixi.min.js` 8.23.0 relevée le 2026-12-14 : `sha384-IGfYrdVH+mWT/lAfomOiw9gRIY0pOGCN3enQE3TBB6FWluTVVh4hlXDzNotZYUcv`.
+- [x] Empreinte d'intégrité (SRI) ajoutée au chargement de PixiJS 8.23.0 depuis le CDN (`demo-template.html`, `build-demo.py`) : `sha384-IGfYrdVH+mWT/lAfomOiw9gRIY0pOGCN3enQE3TBB6FWluTVVh4hlXDzNotZYUcv`, avec `crossorigin="anonymous"`. Vérifié dans Chrome 158 : la bonne empreinte charge PixiJS, une empreinte faussée le bloque (repli Canvas).
