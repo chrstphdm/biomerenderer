@@ -45,6 +45,10 @@
     <output id="density-status" role="status">Not initialized</output>
     <div id="density-legend" style="display:flex;gap:12px;flex-wrap:wrap"></div>
     <div id="density-map" style="height:300px;width:100%;border:1px solid #b1b8b2"></div>
+    <h2>Connected surface materials</h2>
+    <p>Two independent textures, an absent cell, a clean neighbor and an explicitly updated cell. The fixture uses map mode to isolate the material surface.</p>
+    <div class="controls"><button id="material-create" type="button">Create material sample</button><button id="material-patch" type="button" disabled>Toggle middle cell</button><button id="material-destroy" type="button" disabled>Destroy</button><label>LOD <select id="material-lod" disabled><option>0</option><option>1</option><option>2</option><option>3</option></select></label></div>
+    <output id="material-status" role="status">Not initialized</output><div id="material-map" style="height:340px;width:100%;border:1px solid #b1b8b2"></div>
     <script type="module" src="/main.ts"></script>
   </main>
 </body>
