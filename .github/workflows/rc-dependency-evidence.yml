@@ -1,0 +1,38 @@
+name: RC dependency evidence
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Resolve actual dependencies and generate lockfiles
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run test:consumer
+      - name: Collect lockfiles and notices
+        run: |
+          mkdir -p .zeroemit/dependency-evidence
+          node scripts/dependency-evidence.cjs
+          cp package-lock.json .zeroemit/dependency-evidence/root-lock.json
+          cp examples/consumer/package-lock.json .zeroemit/dependency-evidence/consumer-lock.json
+          node -e 'const fs=require("node:fs");for(const [p,tag] of [["package-lock.json","BIOME_ROOT_LOCK"],["examples/consumer/package-lock.json","BIOME_CONSUMER_LOCK"]])for(const line of fs.readFileSync(p,"utf8").trimEnd().split("\n"))console.log(tag+" "+line)'
+      - name: Verify the resolved root installation
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-evidence
+          path: .zeroemit/dependency-evidence/
+          include-hidden-files: true
+          if-no-files-found: error
