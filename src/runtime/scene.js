@@ -39,7 +39,23 @@ module.exports = function createSceneCompiler(config,assets) {
     if(options.organicEdges!==undefined&&typeof options.organicEdges!=='boolean')throw new Error('organicEdges : booléen attendu');
     const floor=options.tintFloor??.25;if(!Number.isFinite(floor)||floor<0||floor>1)throw new Error('tintFloor : nombre entre 0 et 1');
   }
+  // Four orthogonal neighbours: -x,+x,-y,+y. A material never spills onto an absent or zero-value cell.
+  function materialDraws(hits,hitIndex,options){
+    const visible=displayCategories(options),out=[],opacity=options.tintOpacity??.72;
+    if(opacity===0)return out;
+    for(const c of hits)for(const t of visible){
+      const value=c.pollutants[t]??0,material=pollutants[t].material;
+      if(value<=0||!material)continue;
+      let mask=0;
+      sources.slice(1).forEach(([dx,dy],i)=>{if((hitIndex.get(key(c.x+dx,c.y+dy))?.pollutants[t]??0)>0)mask|=1<<i;});
+      const ref=options.tintReferences?.[t],floor=options.tintFloor??.25;
+      const alpha=ref===undefined?opacity:opacity*(floor+(1-floor)*Math.min(1,value/ref));
+      out.push({sprite:"material/"+material+"/"+mask,x:c.cx,y:c.cy,scale:1,alpha,cellX:c.x,cellY:c.y,category:t,visualOnly:true});
+    }
+    return out;
+  }
   function zones(hits,hitIndex,level,options={}){
+    if(options.surfaceTint==="material")return materialDraws(hits,hitIndex,options);
     const opacity=options.tintOpacity??.72;if(options.surfaceTint==='off'||opacity===0)return [];
     const visible=displayCategories(options), output=[];
     for(const c of hits){
@@ -73,7 +89,7 @@ module.exports = function createSceneCompiler(config,assets) {
     const pollutionStyle=options.pollutionStyle??'zones';if(!['zones','stacks','map'].includes(pollutionStyle))throw new Error('pollutionStyle : zones, stacks ou map');
     const visible=displayCategories(options);if(options.zoneFusion!==undefined&&typeof options.zoneFusion!=='boolean')throw new Error('zoneFusion : booléen attendu');
     const tintMode=options.surfaceTint??'blend', tintOpacity=options.tintOpacity??.72;
-    if(!['off','blend','segments'].includes(tintMode)||!Number.isFinite(tintOpacity)||tintOpacity<0||tintOpacity>1)throw new Error('Options de teinte invalides');
+    if(!['off','blend','segments','material'].includes(tintMode)||!Number.isFinite(tintOpacity)||tintOpacity<0||tintOpacity>1)throw new Error('Options de teinte invalides');
     const maxStacks=integer(options.maxStacks??4,'maxStacks',1,8);
     const mode=options.stackMode??'blocks';if(!['blocks','volume'].includes(mode))throw new Error('stackMode : blocks ou volume attendu');
     const cells=new Map();
@@ -135,7 +151,7 @@ module.exports = function createSceneCompiler(config,assets) {
         });
         if(options.grid!==false)grids.push(sprite('grid/overlay'));
       }
-      if(pollutionStyle==='stacks'&&entries.length&&tintMode!=='off'&&tintOpacity>0){
+      if(pollutionStyle==='stacks'&&entries.length&&tintMode!=='off'&&tintMode!=='material'&&tintOpacity>0){
         const colors=entries.map(([t])=>pollutants[t].color);
         if(tintMode==='segments')colors.forEach((color,i)=>tints.push(sprite(`tint/${colors.length}/${i}`,0,0,1,{tint:color,alpha:tintOpacity,cellX:c.x,cellY:c.y})));
         else {const rgb=[1,3,5].map(k=>Math.round(colors.reduce((a,c)=>a+parseInt(c.slice(k,k+2),16),0)/colors.length));const color='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');tints.push(sprite('tint/1/0',0,0,1,{tint:color,alpha:tintOpacity,cellX:c.x,cellY:c.y}));}
@@ -167,7 +183,7 @@ module.exports = function createSceneCompiler(config,assets) {
     objects.sort((a,b)=>a.depth-b.depth||a.baseX-b.baseX||a.order-b.order);
     // Ground decals must not be hidden by later adjacent tile strokes.
     const base=ground.filter(d=>d.sprite.startsWith('ground/')), decals=ground.filter(d=>!d.sprite.startsWith('ground/'));
-    const hitIndex=new Map(hits.map(h=>[key(h.x,h.y),h]));if(pollutionStyle!=='stacks')for(const d of zones(hits,hitIndex,0,options))tints.push(d);
+    const hitIndex=new Map(hits.map(h=>[key(h.x,h.y),h]));if(pollutionStyle!=='stacks'||tintMode==='material')for(const d of zones(hits,hitIndex,0,options))tints.push(d);
     return {pollutionStyle,seed,width:(width+height)*a+2*margin,height:(width+height)*v+oy+d+margin,draws:base.concat(borders,tints,grids,decals,shadows,objects.flatMap(o=>o.draws)),hits,hitIndex,origin:{x:ox,y:oy},label:String(scene.label??biomes[biome].label)};
   }
 
