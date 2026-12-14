@@ -13,3 +13,7 @@
 Moteur de rendu isométrique, sans Nextflow, sans logique de propagation ou de dépollution. Le moteur ne modifie jamais les données d’entrée. LOD, opacité, nappes et effets sont des conventions visuelles, pas des calculs environnementaux. Le catalogue de biomes et contaminations actuel est un catalogue de référence à rendre configurable, pas une règle métier codée en dur. Une agrégation numérique n’est possible que sur demande explicite et avec unités additives. Préserver la palette et les signatures graphiques approuvées ; tester PixiJS réel séparément du fallback Canvas.
 
 Coordination : [PR #50](https://github.com/chrstphdm/zeroemit/pull/50), [issue #53](https://github.com/chrstphdm/zeroemit/issues/53) et [PR #54](https://github.com/chrstphdm/zeroemit/pull/54). Ne pas modifier le gameplay Zero Emit dans ce dépôt. Première étape : intégrer les sources, tester dans le navigateur cible, puis rendre le catalogue configurable et préparer un package TypeScript avec dépendance PixiJS épinglée.
+
+## API V6
+
+Lire docs/public-api.md. Ne pas modifier le prototype historique pour contourner un test de l'API. Les types et contrats publics sont dans src/ ; les détails V5.9 sont privés. Ne pas annoncer un catalogue arbitraire ni une validation GPU de l'API sans preuves. Toute évolution incompatible nécessite un changement de version et des tests de migration.

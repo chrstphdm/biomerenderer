@@ -1,0 +1,126 @@
+/** Public, presentation-only contract. V6.0 uses the built-in reference atlas. */
+export type BiomeId = "prairie" | "champ" | "foret" | "mer" | "lac" | "sol";
+export type LayerId = "microplastiques" | "hydrocarbures" | "metaux" | "solvants" | "pfas";
+export type ObjectId = "bacteries" | "champignons" | "plantes";
+export type LayerValues = Readonly<Partial<Record<LayerId, number>>>;
+export type Point = Readonly<{ x: number; y: number }>;
+export interface SceneCell extends Point {
+  readonly biome?: BiomeId;
+  readonly layers?: LayerValues;
+  readonly objects?: readonly ObjectId[];
+  readonly decoration?: "auto" | "full" | "compact" | "none";
+  readonly highlight?: boolean;
+  readonly effect?: "pulse" | "none";
+  readonly label?: string;
+}
+export interface Region extends Point {
+  readonly width: number;
+  readonly height: number;
+  readonly biome: BiomeId;
+}
+export interface Scene {
+  readonly width?: number;
+  readonly height?: number;
+  readonly biome?: BiomeId;
+  readonly seed?: number;
+  readonly label?: string;
+  readonly shape?: readonly string[];
+  readonly regions?: readonly Region[];
+  readonly cells?: readonly SceneCell[];
+}
+export type LODLevel = 0 | 1 | 2 | 3;
+export type LODMode = LODLevel | "auto" | false;
+export type Aggregation = "presence" | "sum";
+export interface RenderOptions {
+  readonly layerStyle?: "zones" | "map" | "stacks";
+  readonly layerFilter?: readonly LayerId[];
+  readonly tintReferences?: LayerValues;
+  readonly tintOpacity?: number;
+  readonly tintFloor?: number;
+  readonly surfaceTint?: "off" | "blend" | "segments";
+  readonly stackMode?: "blocks" | "volume";
+  readonly maxStacks?: number;
+  readonly lod?: LODMode;
+  /** Sum only if the caller explicitly establishes additive units. */
+  readonly lodAggregate?: Aggregation;
+  readonly zoneFusion?: boolean;
+  readonly organicEdges?: boolean;
+  readonly ambientEffects?: boolean;
+  readonly hoverHighlight?: boolean;
+  readonly lodTransitionMs?: number;
+  readonly animate?: boolean;
+  readonly transitions?: boolean;
+  readonly grid?: boolean;
+  readonly shadows?: boolean;
+  readonly labels?: boolean;
+  readonly culling?: boolean;
+  readonly keepCamera?: boolean;
+}
+export interface CameraOptions {
+  readonly minZoom?: number;
+  readonly maxZoom?: number;
+  readonly padding?: number;
+  readonly visibleMargin?: number;
+}
+export interface CameraState extends Point {
+  readonly scale: number;
+  readonly width: number;
+  readonly height: number;
+  readonly minZoom: number;
+  readonly maxZoom: number;
+  readonly fitted: boolean;
+}
+export interface GroupSummary extends Point {
+  readonly size: number;
+  readonly activeCells: number;
+  readonly biomes: Readonly<Partial<Record<BiomeId, number>>>;
+  readonly layers: Readonly<Partial<Record<LayerId, Readonly<{ cells: number; total?: string }>>>>;
+  readonly objectCounts: Readonly<Partial<Record<ObjectId, number>>>;
+  readonly aggregation: Aggregation;
+}
+export interface CellSnapshot extends Point {
+  readonly biome: BiomeId;
+  readonly layers: LayerValues;
+  readonly objects: readonly ObjectId[];
+  readonly label: string;
+  readonly group?: GroupSummary;
+}
+export interface LODState {
+  readonly level: LODLevel;
+  readonly blockSize: number;
+  readonly groups: number;
+  readonly draws: number;
+  readonly aggregation: Aggregation;
+}
+export interface RenderStats {
+  readonly compileMs: number;
+  /** CPU-side duration, not GPU completion time or FPS. */
+  readonly renderMs: number;
+  readonly draws: number;
+  readonly visible: number;
+  readonly textures: number;
+  readonly culling?: boolean;
+  readonly backend: "PixiJS";
+  readonly renderer: string;
+}
+export interface RendererEvents {
+  cellClick: CellSnapshot | null;
+  cellHover: CellSnapshot | null;
+  cameraChange: CameraState;
+  lodChange: LODState;
+}
+export interface CreateOptions {
+  readonly container: HTMLElement;
+  /** Explicitly inject the installed PixiJS 8.23.0 module. No CDN/global fallback. */
+  readonly pixi: unknown;
+  readonly background?: string;
+  readonly camera?: CameraOptions;
+}
+export interface SceneInspection {
+  readonly label: string;
+  readonly width: number;
+  readonly height: number;
+  readonly origin: Point;
+  readonly activeCells: number;
+  readonly cells: readonly CellSnapshot[];
+}

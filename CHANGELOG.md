@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.0.0-alpha.0 — API publique proposée
+
+Contrat TypeScript strict, adaptation des champs de scène, inspection sans GPU et injection explicite de PixiJS. Prototype V5.9 intact. Catalogue personnalisable, smoke test GPU et publication restent à valider.
+
 ## 5.9.0 — import expérimental
 
 Sources conservées dans `prototype/`. Aucun statut de version stable ni validation supplémentaire de Nextflow/PixiJS revendiqué.
