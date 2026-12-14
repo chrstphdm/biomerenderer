@@ -31,7 +31,7 @@ function compile(base,level,options={}){
        while(selected.length<limit){const distance=c=>Math.min(...selected.map(p=>(p.x-c.x)**2+(p.y-c.y)**2));const next=candidates.filter(c=>!selected.includes(c)).reduce((best,c)=>!best||distance(c)>distance(best)?c:best,null);selected.push(next);}
        for(const c of selected){const d=base.drawsByCell.get(`${c.x},${c.y}`);
          // Compact terrain decals keep their tile footprint and remain below all layer draws.
-         if(d.sprite.endsWith('/1'))compactDecals.push(d);
+         if(d.sprite.endsWith('/1')&&(d.compactDecal===true||options.surfaceTint==='material'))compactDecals.push(d);
          else {const scale=Math.min(1+level*.45,Math.max(1,(c.cy-8)/48));obj(c,[{...d,scale}]);}
        }
      }
