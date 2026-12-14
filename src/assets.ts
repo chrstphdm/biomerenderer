@@ -32,6 +32,7 @@ function fallback(name:string,maps:FamilyMaps){
 }
 function validFrame(name:string,maps:FamilyMaps){
   if(!/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/.test(name))return false;
+  if(/^material\/[a-z][a-z0-9_-]{0,63}\/(?:[0-9]|1[0-5])$/.test(name))return true;
   const target=fallback(name,maps);
   if(own(atlas.frames,target))return true;
   const p=name.split("/"),b=target.split("/");
@@ -69,6 +70,7 @@ export function defineAssetPack(input:AssetPack={version:1}):AssetPack{
     const density=v.density===undefined?1:v.density;
     if(density!==1&&density!==2&&density!==4)throw new RangeError("Invalid frame density: "+name);
     if([v.width,v.height,v.anchor.x,v.anchor.y].some(n=>n%density!==0))throw new RangeError("Frame geometry must be divisible by density: "+name);
+    if(name.startsWith("material/")&&(v.width!==64*density||v.height!==32*density||v.anchor.x!==32*density||v.anchor.y!==16*density))throw new RangeError("Invalid material geometry: "+name);
     return [name,Object.freeze({page:v.page,x:v.x,y:v.y,width:v.width,height:v.height,anchor:Object.freeze({x:v.anchor.x,y:v.anchor.y}),...(v.density===undefined?{}:{density})})];
   }));
   return Object.freeze({version:1,pages:Object.freeze(pages),frames:Object.freeze(frames),families:Object.freeze(maps)}) as AssetPack;
