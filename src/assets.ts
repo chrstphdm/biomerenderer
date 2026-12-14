@@ -30,9 +30,15 @@ function fallback(name:string,maps:FamilyMaps){
   }
   return p.join("/");
 }
+// Canonical blob-tiles: a diagonal is allowed only with both touching orthogonal edges.
+export function validMaterialMask(mask:number):boolean{
+  return Number.isInteger(mask)&&mask>=0&&mask<=255&&[[16,5],[32,6],[64,10],[128,9]].every(([corner,edges])=>!(mask&corner!)||(mask&edges!)===edges);
+}
+export const materialMasks=Object.freeze(Array.from({length:256},(_,i)=>i).filter(validMaterialMask));
 function validFrame(name:string,maps:FamilyMaps){
   if(!/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/.test(name))return false;
-  if(/^material\/[a-z][a-z0-9_-]{0,63}\/(?:[0-9]|1[0-5])$/.test(name))return true;
+  const material=/^material\/[a-z][a-z0-9_-]{0,63}\/(0|[1-9][0-9]{0,2})$/.exec(name);
+  if(material)return validMaterialMask(Number(material[1]));
   if(/^material-side\/[a-z][a-z0-9_-]{0,63}\/[xy]$/.test(name))return true;
   const target=fallback(name,maps);
   if(own(atlas.frames,target))return true;
