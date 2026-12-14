@@ -1,3 +1,7 @@
+## 6.4.0-alpha.0 — densité des textures
+
+Option de densité par frame, pixels source et géométrie logique dissociés dans PixiJS et le culling. Compatibilité des anciens packs, extraction physique de frame inchangée et comparaison dans le consommateur. Pas de changement métier, de topologie ou de collision pour les sprites logiquement identiques.
+
 ## 6.3.1-alpha.0 — retours du consommateur
 
 Mouvement réduit dynamique, taille des symboles optionnelle, extraction de frame Canvas 2D sans GPU. Aucun changement de données ou de règles métier.

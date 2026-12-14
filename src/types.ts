@@ -151,9 +151,11 @@ export interface SceneInspection {
 
 /** Image pages are supplied by the host; dimensions are checked on decode. */
 export interface AssetPage { readonly src:string; readonly width:number; readonly height:number; }
-/** Anchor coordinates are relative to the frame's top-left. */
+/** Source rectangle and anchor are physical pixels. Density defaults to 1. */
 export interface AssetFrame extends Point {
   readonly page:number; readonly width:number; readonly height:number; readonly anchor:Point;
+  /** Physical pixels per world unit; all frame dimensions and anchor must be divisible by it. */
+  readonly density?:1|2|4;
 }
 export interface AssetPack {
   readonly version:1;

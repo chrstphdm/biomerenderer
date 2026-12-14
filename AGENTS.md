@@ -25,3 +25,5 @@ V6.1.1 : lire docs/asset-packs.md ; garder la résolution de ressources identiqu
 V6.2 : lire docs/scene-updates.md. Le moteur ne calcule aucun changement métier ; les lots explicites sont fournis par le consommateur. Ne pas annoncer une recompilation CPU locale ni des performances GPU sans mesure.
 
 V6.3 : lire docs/performance-lab.md ; comparer les timings seulement sur matériel/configuration comparables, ne pas confondre temps CPU et GPU. Pas de seuil temporel CI sur runner partagé.
+
+V6.4 : lire la section densité de docs/asset-packs.md. Garder source pixels et géométrie monde séparés, diviser l'échelle de dessin ET les limites de culling par la même densité. Ne pas modifier le prototype, ni annoncer que des sprites logiquement trop grands sont pris en charge.

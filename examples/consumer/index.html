@@ -39,6 +39,12 @@
     <output id="custom-status" role="status">Not initialized</output>
     <div id="custom-map"></div>
     <pre id="custom-selection" aria-label="Custom selected cell">Click a cell.</pre>
+    <h2>Texture density ×1 / ×2 / ×4</h2>
+    <p>Identical logical geometry; distinct physical pixel density. The magenta outlines are test markers.</p>
+    <div class="controls"><button id="density-create" type="button">Compare densities</button><button id="density-destroy" type="button" disabled>Destroy comparison</button></div>
+    <output id="density-status" role="status">Not initialized</output>
+    <div id="density-legend" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+    <div id="density-map" style="height:300px;width:100%;border:1px solid #b1b8b2"></div>
     <script type="module" src="/main.ts"></script>
   </main>
 </body>

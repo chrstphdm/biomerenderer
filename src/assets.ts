@@ -66,7 +66,10 @@ export function defineAssetPack(input:AssetPack={version:1}):AssetPack{
     integer(v.x,0,p.width-1,"frame x");integer(v.y,0,p.height-1,"frame y");
     integer(v.width,1,p.width-v.x,"frame width");integer(v.height,1,p.height-v.y,"frame height");
     plain(v.anchor,"anchor");integer(v.anchor.x,0,v.width,"anchor x");integer(v.anchor.y,0,v.height,"anchor y");
-    return [name,Object.freeze({page:v.page,x:v.x,y:v.y,width:v.width,height:v.height,anchor:Object.freeze({x:v.anchor.x,y:v.anchor.y})})];
+    const density=v.density===undefined?1:v.density;
+    if(density!==1&&density!==2&&density!==4)throw new RangeError("Invalid frame density: "+name);
+    if([v.width,v.height,v.anchor.x,v.anchor.y].some(n=>n%density!==0))throw new RangeError("Frame geometry must be divisible by density: "+name);
+    return [name,Object.freeze({page:v.page,x:v.x,y:v.y,width:v.width,height:v.height,anchor:Object.freeze({x:v.anchor.x,y:v.anchor.y}),...(v.density===undefined?{}:{density})})];
   }));
   return Object.freeze({version:1,pages:Object.freeze(pages),frames:Object.freeze(frames),families:Object.freeze(maps)}) as AssetPack;
 }
