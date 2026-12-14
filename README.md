@@ -2,7 +2,7 @@
 
 Bibliothèque de rendu isométrique pour navigateur de bureau. Aucune logique de propagation, de dépollution, de gameplay ou de Nextflow.
 
-**V6.0.0-alpha.0 — contrat public TypeScript expérimental**, construit au-dessus du moteur V5.9 inchangé. Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Un catalogue arbitraire et de nouveaux atlas ne sont pas encore pris en charge (V6.1).
+**V6.1.0-alpha.0 — catalogue configurable expérimental**, construit sur une dérivation interne du moteur V5.9 (prototype intact). Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Les identifiants, libellés, teintes et associations aux ressources existantes sont configurables par instance ; les nouveaux atlas restent à développer. Voir [catalogues](docs/catalogues.md).
 
 ## Développement
 

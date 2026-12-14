@@ -1,3 +1,7 @@
+## 6.1.0-alpha.0 — catalogue par instance
+
+Identifiants logiques distincts des sprites, teintes et effets configurables. Parité du plan de rendu de référence testée. Atlas existant uniquement.
+
 # Changelog
 
 ## 6.0.0-alpha.0 — API publique proposée

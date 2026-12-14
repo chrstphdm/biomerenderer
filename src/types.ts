@@ -1,7 +1,16 @@
-/** Public, presentation-only contract. V6.0 uses the built-in reference atlas. */
-export type BiomeId = "prairie" | "champ" | "foret" | "mer" | "lac" | "sol";
-export type LayerId = "microplastiques" | "hydrocarbures" | "metaux" | "solvants" | "pfas";
-export type ObjectId = "bacteries" | "champignons" | "plantes";
+/** Presentation-only contract; logical IDs are validated against the instance catalogue. */
+export type ReferenceBiomeId = "prairie" | "champ" | "foret" | "mer" | "lac" | "sol";
+export type ReferenceLayerId = "microplastiques" | "hydrocarbures" | "metaux" | "solvants" | "pfas";
+export type ReferenceObjectId = "bacteries" | "champignons" | "plantes";
+export type BiomeId = string;
+export type LayerId = string;
+export type ObjectId = string;
+export interface VisualCatalog {
+  readonly defaultBiome: BiomeId;
+  readonly biomes: Readonly<Record<BiomeId, Readonly<{label:string; sprite:ReferenceBiomeId}>>>;
+  readonly layers: Readonly<Record<LayerId, Readonly<{label:string; sprite:ReferenceLayerId; color:string; markerDensity?:"all"|"sparse"; ambient?:boolean}>>>;
+  readonly objects: Readonly<Record<ObjectId, Readonly<{label:string; sprite:ReferenceObjectId}>>>;
+}
 export type LayerValues = Readonly<Partial<Record<LayerId, number>>>;
 export type Point = Readonly<{ x: number; y: number }>;
 export interface SceneCell extends Point {
@@ -115,6 +124,7 @@ export interface CreateOptions {
   readonly pixi: unknown;
   readonly background?: string;
   readonly camera?: CameraOptions;
+  readonly catalog?: VisualCatalog;
 }
 export interface SceneInspection {
   readonly label: string;
