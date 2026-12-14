@@ -5,7 +5,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
     page=browser.new_page(viewport={'width':1450,'height':1000},device_scale_factor=1)
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.set_content((p/'demo.html').read_text().replace('<script src="https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js"></script>',''))
+    page.set_content((p/'demo.html').read_text().replace('<script src="https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js" integrity="sha384-IGfYrdVH+mWT/lAfomOiw9gRIY0pOGCN3enQE3TBB6FWluTVVh4hlXDzNotZYUcv" crossorigin="anonymous"></script>',''))
     page.wait_for_function("document.querySelector('#metrics').textContent.includes('2400 cases')")
     page.select_option('#preset','landscape');page.select_option('#lod','0')
     stage=page.locator('#stage');stage.screenshot(path=str(p/'preview-global.png'))
