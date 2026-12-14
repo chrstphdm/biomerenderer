@@ -10,7 +10,7 @@
     h1 { font-size: 22px; }
     .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
     button, select { font: inherit; padding: 6px 10px; }
-    #map { width: 100%; height: 550px; border: 1px solid #b1b8b2; background: #f5f0e7; }
+    #map, #custom-map { width: 100%; height: 550px; border: 1px solid #b1b8b2; background: #f5f0e7; }
     output, pre { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
 </head>
@@ -27,6 +27,16 @@
     <output id="status" role="status">Not initialized</output>
     <div id="map"></div>
     <pre id="selection" aria-label="Selected cell">Click a cell.</pre>
+    <h2>Independent catalogue · same atlas</h2>
+    <p>These are logical kitchen identifiers using reference sprites, not new culinary artwork. Both renderers run at the same time.</p>
+    <div class="controls">
+      <button id="custom-create" type="button">Create catalogue renderer</button>
+      <button id="custom-destroy" type="button" disabled>Destroy catalogue renderer</button>
+      <label>Layer <select id="custom-filter" disabled><option value="all">All</option><option value="sauce">Sauce</option><option value="dough">Dough</option></select></label>
+    </div>
+    <output id="custom-status" role="status">Not initialized</output>
+    <div id="custom-map"></div>
+    <pre id="custom-selection" aria-label="Custom selected cell">Click a cell.</pre>
     <script type="module" src="/main.ts"></script>
   </main>
 </body>
