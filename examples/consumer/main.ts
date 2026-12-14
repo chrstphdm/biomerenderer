@@ -1,4 +1,5 @@
 import * as PIXI from "pixi.js";
+import { kitchenPack } from "./kitchen-pack.js";
 import { BiomeRenderer, defineCatalog, type LODMode, type Scene } from "biomerenderer";
 
 const scene: Scene = {
@@ -77,11 +78,11 @@ const customCatalog = defineCatalog({
     table: { label: "Table", sprite: "champ" },
   },
   layers: {
-    sauce: { label: "Sauce", sprite: "solvants", color: "#b83224" },
+    sauce: { label: "Sauce", sprite: "sauce-art", color: "#b83224" },
     dough: { label: "Dough", sprite: "solvants", color: "#e5bf86" },
   },
-  objects: { ingredient: { label: "Ingredient", sprite: "plantes" } },
-});
+  objects: { ingredient: { label: "Ingredient", sprite: "carrot-art" } },
+},kitchenPack);
 const customScene: Scene = {
   width: 7, height: 5, label: "Logical kitchen catalogue",
   regions: [{x:4,y:0,width:3,height:5,biome:"table"}],
@@ -118,7 +119,7 @@ async function mountCustom() {
   customCreate.disabled = true;
   customStatus.textContent = "Initializing PixiJS…";
   try {
-    custom = await BiomeRenderer.create({container:customContainer,pixi:PIXI,catalog:customCatalog});
+    custom = await BiomeRenderer.create({container:customContainer,pixi:PIXI,catalog:customCatalog,assetPack:kitchenPack});
     custom.on("cellClick",cell=>{customSelection.textContent=cell?JSON.stringify(cell,null,2):"No active cell.";});
     customDraw();
     customDestroy.disabled = customFilter.disabled = false;

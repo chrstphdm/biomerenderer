@@ -7,9 +7,9 @@ export type LayerId = string;
 export type ObjectId = string;
 export interface VisualCatalog {
   readonly defaultBiome: BiomeId;
-  readonly biomes: Readonly<Record<BiomeId, Readonly<{label:string; sprite:ReferenceBiomeId}>>>;
-  readonly layers: Readonly<Record<LayerId, Readonly<{label:string; sprite:ReferenceLayerId; color:string; markerDensity?:"all"|"sparse"; ambient?:boolean}>>>;
-  readonly objects: Readonly<Record<ObjectId, Readonly<{label:string; sprite:ReferenceObjectId}>>>;
+  readonly biomes: Readonly<Record<BiomeId, Readonly<{label:string; sprite:string}>>>;
+  readonly layers: Readonly<Record<LayerId, Readonly<{label:string; sprite:string; color:string; markerDensity?:"all"|"sparse"; ambient?:boolean}>>>;
+  readonly objects: Readonly<Record<ObjectId, Readonly<{label:string; sprite:string}>>>;
 }
 export type LayerValues = Readonly<Partial<Record<LayerId, number>>>;
 export type Point = Readonly<{ x: number; y: number }>;
@@ -125,6 +125,7 @@ export interface CreateOptions {
   readonly background?: string;
   readonly camera?: CameraOptions;
   readonly catalog?: VisualCatalog;
+  readonly assetPack?: AssetPack;
 }
 export interface SceneInspection {
   readonly label: string;
@@ -133,4 +134,21 @@ export interface SceneInspection {
   readonly origin: Point;
   readonly activeCells: number;
   readonly cells: readonly CellSnapshot[];
+}
+
+/** Image pages are supplied by the host; dimensions are checked on decode. */
+export interface AssetPage { readonly src:string; readonly width:number; readonly height:number; }
+/** Anchor coordinates are relative to the frame's top-left. */
+export interface AssetFrame extends Point {
+  readonly page:number; readonly width:number; readonly height:number; readonly anchor:Point;
+}
+export interface AssetPack {
+  readonly version:1;
+  readonly pages?:readonly AssetPage[];
+  readonly frames?:Readonly<Record<string,AssetFrame>>;
+  readonly families?:Readonly<{
+    biomes?:Readonly<Record<string,ReferenceBiomeId>>;
+    layers?:Readonly<Record<string,ReferenceLayerId>>;
+    objects?:Readonly<Record<string,ReferenceObjectId>>;
+  }>;
 }

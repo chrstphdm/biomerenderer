@@ -1,9 +1,5 @@
-import type { VisualCatalog, ReferenceBiomeId, ReferenceLayerId, ReferenceObjectId } from "./types.js";
-
-const biomeSprites = ["prairie", "champ", "foret", "mer", "lac", "sol"] as const;
-const layerSprites = ["microplastiques", "hydrocarbures", "metaux", "solvants", "pfas"] as const;
-const objectSprites = ["bacteries", "champignons", "plantes"] as const;
-const effectSprites = ["hydrocarbures", "metaux", "pfas"];
+import type { AssetPack, VisualCatalog } from "./types.js";
+import { createAssets, defineAssetPack } from "./assets.js";
 function record(value: unknown, name: string): asserts value is Record<string, unknown> {
   if (value === null || typeof value !== "object" || Array.isArray(value)) throw new TypeError(name + " must be an object");
   const proto = Object.getPrototypeOf(value);
@@ -24,23 +20,24 @@ function entries(value: unknown, name: string, max: number) {
 }
 
 /** Validate and copy only supported properties; a renderer owns this immutable snapshot. */
-export function defineCatalog(input: VisualCatalog): VisualCatalog {
+export function defineCatalog(input: VisualCatalog, pack:AssetPack={version:1}): VisualCatalog {
+  const assets=createAssets(defineAssetPack(pack));
   record(input,"catalog");
   const biomes = Object.fromEntries(entries(input.biomes,"biomes",64).map(([key,def]) => {
-    if (!biomeSprites.includes(def.sprite as ReferenceBiomeId)) throw new TypeError("Unknown biome sprite: " + String(def.sprite));
-    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as ReferenceBiomeId})];
+    if (!assets.hasFamily("biomes",def.sprite)) throw new TypeError("Unknown biome sprite: " + String(def.sprite));
+    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as string})];
   }));
   const layers = Object.fromEntries(entries(input.layers,"layers",5).map(([key,def]) => {
-    if (!layerSprites.includes(def.sprite as ReferenceLayerId)) throw new TypeError("Unknown layer sprite: " + String(def.sprite));
+    if (!assets.hasFamily("layers",def.sprite)) throw new TypeError("Unknown layer sprite: " + String(def.sprite));
     if (typeof def.color !== "string" || !/^#[0-9a-f]{6}$/i.test(def.color)) throw new TypeError("Invalid layer tint: " + key);
     if (def.markerDensity !== undefined && def.markerDensity !== "all" && def.markerDensity !== "sparse") throw new TypeError("Invalid marker density: " + key);
     if (def.ambient !== undefined && typeof def.ambient !== "boolean") throw new TypeError("Invalid ambient flag: " + key);
-    if (def.ambient === true && !effectSprites.includes(def.sprite as string)) throw new TypeError("No ambient sprite for " + key);
-    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as ReferenceLayerId,color:def.color,markerDensity:(def.markerDensity ?? "all") as "all"|"sparse",ambient:def.ambient === true})];
+    if (def.ambient === true && !assets.has("effect/"+String(def.sprite))) throw new TypeError("No ambient sprite for " + key);
+    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as string,color:def.color,markerDensity:(def.markerDensity ?? "all") as "all"|"sparse",ambient:def.ambient === true})];
   }));
   const objects = Object.fromEntries(entries(input.objects,"objects",64).map(([key,def]) => {
-    if (!objectSprites.includes(def.sprite as ReferenceObjectId)) throw new TypeError("Unknown object sprite: " + String(def.sprite));
-    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as ReferenceObjectId})];
+    if (!assets.hasFamily("objects",def.sprite)) throw new TypeError("Unknown object sprite: " + String(def.sprite));
+    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as string})];
   }));
   if (typeof input.defaultBiome !== "string" || !Object.hasOwn(biomes,input.defaultBiome)) throw new TypeError("Unknown default biome");
   return Object.freeze({defaultBiome:input.defaultBiome,biomes:Object.freeze(biomes),layers:Object.freeze(layers),objects:Object.freeze(objects)});
