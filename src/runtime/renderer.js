@@ -65,7 +65,7 @@ class BiomeRenderer {
     }
     this.items=new Map();this.indices=[];this.plan=plan;this.app.canvas.setAttribute('aria-label',plan.label);this.planMs=performance.now()-started;return this;
   }
-  makeItem(d){const P=this.PIXI;let item;if(d.sprite){item=new P.Sprite(this.texture(d.sprite));const f=assets.resolve(d.sprite);item.anchor.set(f.anchor.x/f.width,f.anchor.y/f.height);item.scale.set(d.scale);item.alpha=d.alpha??1;if(d.tint)item.tint=d.tint;}else{item=new P.Text({text:d.text,style:{fontFamily:'monospace',fontSize:d.size,fontWeight:'bold',fill:'#ffffff',...(d.outline?{stroke:{color:'#253243',width:2}}:{})}});item.anchor.set(.5,.8);}item.position.set(d.x,d.y);return item;}
+  makeItem(d){const P=this.PIXI;let item;if(d.sprite){item=new P.Sprite(this.texture(d.sprite));const f=assets.resolve(d.sprite);item.anchor.set(f.anchor.x/f.width,f.anchor.y/f.height);item.scale.set(d.scale/(f.density??1));item.alpha=d.alpha??1;if(d.tint)item.tint=d.tint;}else{item=new P.Text({text:d.text,style:{fontFamily:'monospace',fontSize:d.size,fontWeight:'bold',fill:'#ffffff',...(d.outline?{stroke:{color:'#253243',width:2}}:{})}});item.anchor.set(.5,.8);}item.position.set(d.x,d.y);return item;}
   cameraUpdated(){if(!this.basePlan)return;const start=performance.now();lod.refresh(this);const indices=spatial.query(this.plan,this.camera,this.culling);const visible=lod.visibleLabels({draws:indices.map(i=>this.plan.draws[i])},this.camera);const selected=indices.filter(i=>!this.plan.draws[i].screenSize||visible.has(this.plan.draws[i]));
     if(this.reusePool||selected.length!==this.indices.length||selected.some((v,i)=>v!==this.indices[i])){
       const pool=this.reusePool;let reused=0,created=0;const wanted=new Set(selected);
