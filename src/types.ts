@@ -8,7 +8,7 @@ export type ObjectId = string;
 export interface VisualCatalog {
   readonly defaultBiome: BiomeId;
   readonly biomes: Readonly<Record<BiomeId, Readonly<{label:string; sprite:string}>>>;
-  readonly layers: Readonly<Record<LayerId, Readonly<{label:string; sprite:string; color:string; markerDensity?:"all"|"sparse"; ambient?:boolean; material?:string}>>>;
+  readonly layers: Readonly<Record<LayerId, Readonly<{label:string; sprite:string; color:string; markerDensity?:"all"|"sparse"; ambient?:boolean; material?:string; materialSides?:boolean}>>>;
   readonly objects: Readonly<Record<ObjectId, Readonly<{label:string; sprite:string}>>>;
 }
 export type LayerValues = Readonly<Partial<Record<LayerId, number>>>;
