@@ -50,7 +50,13 @@ module.exports = function createSceneCompiler(config,assets) {
       sources.slice(1).forEach(([dx,dy],i)=>{if((hitIndex.get(key(c.x+dx,c.y+dy))?.pollutants[t]??0)>0)mask|=1<<i;});
       const ref=options.tintReferences?.[t],floor=options.tintFloor??.25;
       const alpha=ref===undefined?opacity:opacity*(floor+(1-floor)*Math.min(1,value/ref));
-      out.push({sprite:"material/"+material+"/"+mask,x:c.cx,y:c.cy,scale:1,alpha,cellX:c.x,cellY:c.y,category:t,visualOnly:true});
+      const draw={x:c.cx,y:c.cy,scale:1,alpha,cellX:c.x,cellY:c.y,category:t,visualOnly:true};
+      out.push({sprite:"material/"+material+"/"+mask,...draw});
+      // Face presence depends on the terrain footprint, not on the neighboring layer value.
+      if(pollutants[t].materialSides===true){
+        if(!hitIndex.has(key(c.x+1,c.y)))out.push({sprite:"material-side/"+material+"/x",...draw});
+        if(!hitIndex.has(key(c.x,c.y+1)))out.push({sprite:"material-side/"+material+"/y",...draw});
+      }
     }
     return out;
   }

@@ -1,3 +1,7 @@
+## 6.6.0-alpha.0 — faces exposées des matières
+
+Deux ressources de face optionnelles par matière, dessinées uniquement sur les bords réels d'une cellule positive. Densité native, culling, LOD et opacité locale conservés ; pas de nouvelle géométrie ni de changement des données.
+
 ## 6.5.0-alpha.0 — matières de surface connectées
 
 Mode material, identifiants de matière indépendants, 16 masques de voisinage orthogonal. Empreinte strictement positive, aucune teinte héritée, alpha local, LOD et patch explicites. Le pack fournit les raccords préfabriqués ; pas de shader ni d'animation.
