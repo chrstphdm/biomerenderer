@@ -2,12 +2,12 @@
 
 Bibliothèque de rendu isométrique pour navigateur de bureau. Aucune logique de propagation, de dépollution, de gameplay ou de Nextflow.
 
-**V6.6.0-alpha.0 — faces exposées des matières**, construit sur une dérivation interne du moteur V5.9 (prototype intact). Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Les identifiants, libellés, teintes et associations aux ressources existantes sont configurables par instance ; les pages et frames externes sont pris en charge via [packs graphiques](docs/asset-packs.md). Voir [catalogues](docs/catalogues.md).
+**V6.7.0-alpha.0 — jonctions des matières**, construit sur une dérivation interne du moteur V5.9 (prototype intact). Le catalogue de référence contient les six biomes, cinq couches et trois objets déjà validés. Les identifiants, libellés, teintes et associations aux ressources existantes sont configurables par instance ; les pages et frames externes sont pris en charge via [packs graphiques](docs/asset-packs.md). Voir [catalogues](docs/catalogues.md).
 
 ## Développement
 
 ```bash
-npm install
+npm ci
 npm test
 npm run build
 npm run test:consumer
@@ -30,3 +30,5 @@ Densité native par frame ×1/×2/×4 à empreinte logique inchangée : [packs g
 Matières de surface opt-in, raccords à quatre voisins et 16 frames par matière : [contrat des packs](docs/asset-packs.md).
 
 Overlays optionnels des faces visibles des tuiles : [contrat des packs](docs/asset-packs.md).
+
+Le consommateur Vite utilise un lock npm versionné ; `npm run test:consumer` construit l'archive et vérifie son installation, sans résolution nouvelle des dépendances externes.
