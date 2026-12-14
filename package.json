@@ -10,7 +10,7 @@
     "build": "node scripts/build.cjs",
     "test:api": "npm run build && node --test tests/*.test.cjs",
     "prepack": "npm run build",
-    "test:consumer": "npm run build && npm pack --ignore-scripts && npm --prefix examples/consumer install --ignore-scripts --no-audit --no-fund && npm --prefix examples/consumer run check && npm --prefix examples/consumer run build",
+    "test:consumer": "npm run build && npm pack --ignore-scripts && node scripts/install-locked-consumer.cjs && npm --prefix examples/consumer run check && npm --prefix examples/consumer run build",
     "bench:cpu": "npm run build && node benchmarks/cpu.cjs",
     "bench:smoke": "npm run build && node benchmarks/cpu.cjs --smoke"
   },
