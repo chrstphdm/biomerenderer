@@ -38,7 +38,12 @@ export function defineCatalog(input: VisualCatalog, pack:AssetPack={version:1}):
       id(def.material);
       for(let mask=0;mask<16;mask++)if(!assets.has("material/"+def.material+"/"+mask))throw new TypeError("Missing material frame: "+def.material+"/"+mask);
     }
-    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as string,color:def.color,...(def.material===undefined?{}:{material:def.material}),markerDensity:(def.markerDensity ?? "all") as "all"|"sparse",ambient:def.ambient === true})];
+    if(def.materialSides!==undefined&&typeof def.materialSides!=="boolean")throw new TypeError("Invalid material sides flag: "+key);
+    if(def.materialSides===true){
+      if(def.material===undefined)throw new TypeError("Material sides require material: "+key);
+      for(const face of ["x","y"])if(!assets.has("material-side/"+def.material+"/"+face))throw new TypeError("Missing material side frame: "+def.material+"/"+face);
+    }
+    return [key,Object.freeze({label:def.label as string,sprite:def.sprite as string,color:def.color,...(def.materialSides===undefined?{}:{materialSides:def.materialSides}),...(def.material===undefined?{}:{material:def.material}),markerDensity:(def.markerDensity ?? "all") as "all"|"sparse",ambient:def.ambient === true})];
   }));
   const objects = Object.fromEntries(entries(input.objects,"objects",64).map(([key,def]) => {
     if (!assets.hasFamily("objects",def.sprite)) throw new TypeError("Unknown object sprite: " + String(def.sprite));
