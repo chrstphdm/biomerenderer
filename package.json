@@ -1,6 +1,6 @@
 {
   "name": "biomerenderer",
-  "version": "6.0.0-alpha.0",
+  "version": "6.1.0-alpha.0",
   "private": true,
   "type": "commonjs",
   "scripts": {
@@ -8,7 +8,7 @@
     "demo:build": "python3 prototype/build-demo.py && cp prototype/demo.html site/index.html",
     "test:prototype": "node prototype/test.cjs && node prototype/test-camera.cjs && node prototype/test-lod.cjs && node prototype/test-spatial.cjs && node prototype/test-zones.cjs && node prototype/test-fusion.cjs && node prototype/test-effects.cjs",
     "build": "node scripts/build.cjs",
-    "test:api": "npm run build && node --test tests/public-api.test.cjs",
+    "test:api": "npm run build && node --test tests/*.test.cjs",
     "prepack": "npm run build",
     "test:consumer": "npm run build && npm pack --ignore-scripts && npm --prefix examples/consumer install --ignore-scripts --no-audit --no-fund && npm --prefix examples/consumer run check && npm --prefix examples/consumer run build"
   },

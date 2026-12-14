@@ -7,5 +7,6 @@ rmSync(out, { recursive: true, force: true });
 execFileSync(process.execPath, [require.resolve("typescript/bin/tsc"), "-p", join(root, "tsconfig.json")], { stdio: "inherit" });
 mkdirSync(join(out, "internal"), { recursive: true });
 for (const name of ["scene", "atlas", "camera", "lod", "spatial", "effects", "renderer"]) {
-  cpSync(join(root, "prototype", name + ".js"), join(out, "internal", name + ".js"));
+  const folder = ["scene","lod","effects","renderer"].includes(name) ? "src/runtime" : "prototype";
+  cpSync(join(root, folder, name + ".js"), join(out, "internal", name + ".js"));
 }

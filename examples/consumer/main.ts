@@ -1,5 +1,5 @@
 import * as PIXI from "pixi.js";
-import { BiomeRenderer, type LODMode, type Scene } from "biomerenderer";
+import { BiomeRenderer, defineCatalog, type LODMode, type Scene } from "biomerenderer";
 
 const scene: Scene = {
   width: 10, height: 8, biome: "prairie", seed: 42, label: "Reference scene",
@@ -69,3 +69,62 @@ lod.onchange = () => {
   updateStatus();
 };
 void mount();
+
+const customCatalog = defineCatalog({
+  defaultBiome: "counter",
+  biomes: {
+    counter: { label: "Counter", sprite: "sol" },
+    table: { label: "Table", sprite: "champ" },
+  },
+  layers: {
+    sauce: { label: "Sauce", sprite: "solvants", color: "#b83224" },
+    dough: { label: "Dough", sprite: "solvants", color: "#e5bf86" },
+  },
+  objects: { ingredient: { label: "Ingredient", sprite: "plantes" } },
+});
+const customScene: Scene = {
+  width: 7, height: 5, label: "Logical kitchen catalogue",
+  regions: [{x:4,y:0,width:3,height:5,biome:"table"}],
+  cells: [
+    {x:1,y:1,layers:{sauce:4,dough:7},objects:["ingredient"],label:"recipe:one"},
+    {x:2,y:1,layers:{sauce:2}},
+    {x:3,y:2,layers:{dough:5}},
+  ],
+};
+const customOriginal = JSON.stringify(customScene);
+const customContainer = document.querySelector<HTMLElement>("#custom-map")!;
+const customStatus = document.querySelector<HTMLOutputElement>("#custom-status")!;
+const customSelection = document.querySelector<HTMLPreElement>("#custom-selection")!;
+const customCreate = document.querySelector<HTMLButtonElement>("#custom-create")!;
+const customDestroy = document.querySelector<HTMLButtonElement>("#custom-destroy")!;
+const customFilter = document.querySelector<HTMLSelectElement>("#custom-filter")!;
+let custom: BiomeRenderer | null = null;
+function customDraw(keepCamera = false) {
+  if (!custom) return;
+  const filter = customFilter.value;
+  custom.setScene(customScene, { layerStyle:"zones", lod:"auto", keepCamera, labels:true,
+    ...(filter === "all" ? {} : {layerFilter:[filter]}) });
+  customStatus.textContent = "PixiJS · logical layers: sauce, dough · input unchanged: " +
+    (JSON.stringify(customScene) === customOriginal);
+}
+function removeCustom() {
+  custom?.destroy(); custom = null;
+  customCreate.disabled = false;
+  customDestroy.disabled = customFilter.disabled = true;
+  customStatus.textContent = "Destroyed · canvases: " + customContainer.querySelectorAll("canvas").length;
+}
+async function mountCustom() {
+  if (custom) return;
+  customCreate.disabled = true;
+  customStatus.textContent = "Initializing PixiJS…";
+  try {
+    custom = await BiomeRenderer.create({container:customContainer,pixi:PIXI,catalog:customCatalog});
+    custom.on("cellClick",cell=>{customSelection.textContent=cell?JSON.stringify(cell,null,2):"No active cell.";});
+    customDraw();
+    customDestroy.disabled = customFilter.disabled = false;
+  } catch (error) { removeCustom(); customStatus.textContent = "Initialization failed: "+String(error); console.error(error); }
+}
+customCreate.onclick=()=>{void mountCustom();};
+customDestroy.onclick=removeCustom;
+customFilter.onchange=()=>customDraw(true);
+void mountCustom();

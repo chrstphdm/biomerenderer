@@ -19,7 +19,7 @@ off();
 renderer.destroy();
 ```
 
-Le contrat utilise des couches numériques et des objets. Les noms du catalogue de référence décrivent uniquement des ressources graphiques. Le consommateur fournit les valeurs exactes et choisit les règles métier. Le moteur historique garde ses champs internes pollutants/agents ; la traduction est cantonnée au bridge. Le catalogue actuel est fixe : aucun support annoncé pour marais, urbain ou un atlas utilisateur. V6.1 devra rendre ces ressources configurables et préserver les sorties du catalogue historique.
+Le contrat utilise des couches numériques et des objets. Les noms du catalogue de référence décrivent uniquement des ressources graphiques. Le consommateur fournit les valeurs exactes et choisit les règles métier. Le moteur historique garde ses champs internes pollutants/agents ; la traduction est cantonnée au bridge. Le catalogue peut désormais être configuré par instance (voir [catalogues](catalogues.md)). Marais, urbain et l'import d'un atlas utilisateur ne sont pas encore disponibles.
 
 ## Contrat et cycle de vie
 

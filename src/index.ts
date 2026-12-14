@@ -1,8 +1,9 @@
-import type { BiomeId, CameraState, CellSnapshot, CreateOptions, GroupSummary, LayerId, LayerValues, LODMode, LODState, ObjectId, Point, RendererEvents, RenderOptions, RenderStats, Scene, SceneInspection } from "./types.js";
+import type { BiomeId, CameraState, CellSnapshot, CreateOptions, GroupSummary, LayerId, LayerValues, LODMode, LODState, ObjectId, Point, RendererEvents, RenderOptions, RenderStats, Scene, SceneInspection, VisualCatalog } from "./types.js";
 export type * from "./types.js";
+import { builtInCatalog, defineCatalog } from "./catalog.js";
+export { builtInCatalog, defineCatalog } from "./catalog.js";
 
-// Only this bridge knows the frozen V5.9 implementation. The build copies
-// the exact runtime modules into dist/internal, not the experimental demos.
+// Private runtime derived from V5.9; the reference prototype stays unchanged.
 declare function require(path: string): unknown;
 type LegacyGroup = Omit<GroupSummary, "layers" | "objectCounts"> & {
   categories: GroupSummary["layers"]; agentCounts: GroupSummary["objectCounts"];
@@ -30,7 +31,7 @@ interface LegacyRenderer {
   on(name: string, callback: (data: unknown) => void): () => void;
   destroy(): void;
 }
-const sceneEngine = require("./internal/scene.js") as {
+type SceneEngine = {
   compileScene(scene: unknown, options: unknown): LegacyPlan;
   catalog: {
     biomes: Readonly<Record<BiomeId, string>>;
@@ -38,18 +39,22 @@ const sceneEngine = require("./internal/scene.js") as {
     agents: Readonly<Record<ObjectId, string>>;
   };
 };
-const lodEngine = require("./internal/lod.js") as { validate(options: unknown): unknown };
-const backend = require("./internal/renderer.js") as {
-  create(options: unknown): Promise<LegacyRenderer>;
-};
+type LODEngine = { validate(options: unknown): unknown };
+const createSceneEngine = require("./internal/scene.js") as (catalog: VisualCatalog) => SceneEngine;
+const createEffects = require("./internal/effects.js") as (catalog: VisualCatalog) => unknown;
+const createLOD = require("./internal/lod.js") as (scene: SceneEngine,effects: unknown) => LODEngine;
+const createBackend = require("./internal/renderer.js") as (scene: SceneEngine,lod: LODEngine,effects: unknown) => {create(options: unknown): Promise<LegacyRenderer>};
+function runtime(catalog: VisualCatalog) {
+  const scene = createSceneEngine(catalog);
+  const effects = createEffects(catalog);
+  const lod = createLOD(scene,effects);
+  return {scene,lod,backend:createBackend(scene,lod,effects)};
+}
 
-export const API_VERSION = "6.0.0-alpha.0";
+export const API_VERSION = "6.1.0-alpha.0";
 export const PIXI_VERSION = "8.23.0";
-export const referenceCatalog = Object.freeze({
-  biomes: sceneEngine.catalog.biomes,
-  layers: sceneEngine.catalog.pollutants,
-  objects: sceneEngine.catalog.agents,
-});
+const reference = createSceneEngine(builtInCatalog).catalog;
+export const referenceCatalog = Object.freeze({biomes:reference.biomes,layers:reference.pollutants,objects:reference.agents});
 
 function legacyScene(scene: Scene) {
   const copy = structuredClone(scene);
@@ -59,7 +64,7 @@ function legacyScene(scene: Scene) {
     return { ...fields, pollutants: layers ?? {}, agents: objects ?? [] };
   }) };
 }
-function legacyOptions(options: RenderOptions) {
+function legacyOptions(options: RenderOptions, lodEngine: LODEngine) {
   const copy = structuredClone(options);
   if ("pollutants" in copy || "pollutionStyle" in copy || "pollutantFilter" in copy) throw new TypeError("Use layerStyle and layerFilter in the V6 options contract");
   const { layerStyle, layerFilter, ...fields } = copy;
@@ -76,8 +81,9 @@ function cellSnapshot(cell: LegacyCell): CellSnapshot {
 }
 
 /** Pure inspection without DOM/GPU. Dimensions are world units, not cell counts. */
-export function inspectScene(scene: Scene, options: RenderOptions = {}): SceneInspection {
-  const plan = sceneEngine.compileScene(legacyScene(scene), legacyOptions(options));
+export function inspectScene(scene: Scene, options: RenderOptions = {}, catalog: VisualCatalog = builtInCatalog): SceneInspection {
+  const engine = runtime(defineCatalog(catalog));
+  const plan = engine.scene.compileScene(legacyScene(scene), legacyOptions(options,engine.lod));
   return { label: plan.label, width: plan.width, height: plan.height, origin: { ...plan.origin },
     activeCells: plan.hits.length, cells: plan.hits.map(cellSnapshot) };
 }
@@ -86,22 +92,26 @@ export function inspectScene(scene: Scene, options: RenderOptions = {}): SceneIn
 export class BiomeRenderer {
   #disposed = false;
   readonly #engine: LegacyRenderer;
-  private constructor(engine: LegacyRenderer) { this.#engine = engine; }
-  static async create({ container, pixi, background, camera }: CreateOptions): Promise<BiomeRenderer> {
+  readonly #lod: LODEngine;
+  readonly catalog: VisualCatalog;
+  private constructor(engine: LegacyRenderer,lod: LODEngine,catalog: VisualCatalog) { this.#engine = engine; this.#lod = lod; this.catalog = catalog; }
+  static async create({ container, pixi, background, camera, catalog = builtInCatalog }: CreateOptions): Promise<BiomeRenderer> {
     if (!container) throw new TypeError("A container is required");
     const module = pixi as { VERSION?: unknown; Application?: unknown } | null | undefined;
     if (module?.VERSION !== PIXI_VERSION || typeof module.Application !== "function") {
       throw new TypeError("Explicit PixiJS " + PIXI_VERSION + " module required");
     }
+    const snapshot = defineCatalog(catalog);
+    const { backend,lod } = runtime(snapshot);
     const engine = await backend.create({ container, PIXI: pixi, background, camera: camera && { ...camera } });
-    return new BiomeRenderer(engine);
+    return new BiomeRenderer(engine,lod,snapshot);
   }
   #live(): LegacyRenderer {
     if (this.#disposed) throw new Error("BiomeRenderer has been destroyed");
     return this.#engine;
   }
   setScene(scene: Scene, options: RenderOptions = {}): this {
-    this.#live().setScene(legacyScene(scene), legacyOptions(options)); return this;
+    this.#live().setScene(legacyScene(scene), legacyOptions(options,this.#lod)); return this;
   }
   fitToView(): this { this.#live().fitToView(); return this; }
   getCamera(): CameraState { return this.#live().getCamera(); }

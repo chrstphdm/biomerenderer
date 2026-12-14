@@ -11,3 +11,7 @@ npm --prefix examples/consumer run dev
 ```
 
 Ouvrir l'URL locale donnée par Vite dans Chrome. Vérifier que le statut indique PixiJS, que la carte est visible, que les clics exposent les champs layers/objects avec les valeurs exactes, que les LOD forcés 0–3, le zoom et fit fonctionnent, que les données restent inchangées. Destroy doit enlever le canvas, puis Create renderer doit recréer une seule instance. Examiner la console, les événements clavier et le mode reduced motion. Le test de compilation CI ne réalise pas ces vérifications GPU. Aucun exemple n'est publié publiquement.
+
+## Catalogue V6.1
+
+Le second canvas utilise des identifiants counter/table, sauce/dough et ingredient, avec l'atlas de référence. Les deux couches partagent un sprite mais conservent leurs teintes et quantités distinctes. Filtrer sauce/dough, cliquer la case (1,1) et vérifier que les deux valeurs restent visibles dans les données. Détruire le second canvas sans affecter le premier, puis le recréer. Ce n'est pas un nouveau catalogue d'illustrations culinaires.
