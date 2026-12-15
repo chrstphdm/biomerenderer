@@ -27,7 +27,7 @@ local.resolved = tarball;
 // Local integrity is refreshed against the actual tarball by install-locked-consumer.cjs.
 for (const [file, value] of [["package-lock.json",rootLock],[consumer+"/package.json",app],[consumer+"/package-lock.json",lock]]) {
   const previous = fs.readFileSync(path.join(root,file),"utf8");
-  if (previous !== serialise(value)) {
+  if (JSON.stringify(JSON.parse(previous)) !== JSON.stringify(value)) {
     if (!write) throw Error(file + " is out of sync; run node scripts/sync-release-version.cjs --write");
     fs.writeFileSync(path.join(root,file),serialise(value));
   }
