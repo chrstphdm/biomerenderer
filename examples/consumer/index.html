@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiomeRenderer — package consumer</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; margin: 20px; color: #23323a; }
+    main { max-width: 1120px; margin: auto; }
+    h1 { font-size: 22px; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    button, select { font: inherit; padding: 6px 10px; }
+    #map, #custom-map { width: 100%; height: 550px; border: 1px solid #b1b8b2; background: #f5f0e7; }
+    output, pre { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>BiomeRenderer · installed-package smoke test</h1>
+    <p>Real PixiJS backend. No global, no CDN, no Canvas fallback.</p>
+    <div class="controls">
+      <button id="create" type="button">Create renderer</button>
+      <button id="destroy" type="button" disabled>Destroy</button>
+      <button id="fit" type="button" disabled>Fit</button>
+      <button id="patch" type="button" disabled>Toggle cell (3,2)</button>
+      <label>LOD <select id="lod" disabled><option value="auto">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+    </div>
+    <output id="status" role="status">Not initialized</output>
+    <div id="legend" aria-label="Atlas legend" style="display:flex;gap:12px;align-items:center"></div>
+    <div id="map"></div>
+    <pre id="selection" aria-label="Selected cell">Click a cell.</pre>
+    <h2>Independent catalogue · same atlas</h2>
+    <p>Custom PNG carrot and sauce jar; remaining variants use explicit reference art. Both renderers run at the same time.</p>
+    <div class="controls">
+      <button id="custom-create" type="button">Create catalogue renderer</button>
+      <button id="custom-destroy" type="button" disabled>Destroy catalogue renderer</button>
+      <label>Layer <select id="custom-filter" disabled><option value="all">All</option><option value="sauce">Sauce</option><option value="dough">Dough</option></select></label>
+    </div>
+    <output id="custom-status" role="status">Not initialized</output>
+    <div id="custom-map"></div>
+    <pre id="custom-selection" aria-label="Custom selected cell">Click a cell.</pre>
+    <h2>Texture density ×1 / ×2 / ×4</h2>
+    <p>Identical logical geometry; distinct physical pixel density. The magenta outlines are test markers.</p>
+    <div class="controls"><button id="density-create" type="button">Compare densities</button><button id="density-destroy" type="button" disabled>Destroy comparison</button></div>
+    <output id="density-status" role="status">Not initialized</output>
+    <div id="density-legend" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+    <div id="density-map" style="height:300px;width:100%;border:1px solid #b1b8b2"></div>
+    <h2>Connected surface materials</h2>
+    <p>Two independent textures, an absent cell, a clean neighbor and an explicitly updated cell. The fixture uses map mode to isolate the material surface.</p>
+    <div class="controls"><button id="material-create" type="button">Create material sample</button><button id="material-patch" type="button" disabled>Toggle middle cell</button><button id="material-destroy" type="button" disabled>Destroy</button><label>LOD <select id="material-lod" disabled><option>0</option><option>1</option><option>2</option><option>3</option></select></label></div>
+    <output id="material-status" role="status">Not initialized</output><div id="material-map" style="height:340px;width:100%;border:1px solid #b1b8b2"></div>
+    <script type="module" src="/main.ts"></script>
+  </main>
+</body>
+</html>

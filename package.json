@@ -1,10 +1,39 @@
 {
   "name": "biomerenderer",
-  "version": "5.9.0",
+  "version": "6.7.0-alpha.0",
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "test": "node prototype/test.cjs && node prototype/test-camera.cjs && node prototype/test-lod.cjs && node prototype/test-spatial.cjs && node prototype/test-zones.cjs && node prototype/test-fusion.cjs && node prototype/test-effects.cjs",
-    "demo:build": "python3 prototype/build-demo.py && cp prototype/demo.html site/index.html"
-  }
+    "test": "npm run test:prototype && npm run test:api",
+    "demo:build": "python3 prototype/build-demo.py && cp prototype/demo.html site/index.html",
+    "test:prototype": "node prototype/test.cjs && node prototype/test-camera.cjs && node prototype/test-lod.cjs && node prototype/test-spatial.cjs && node prototype/test-zones.cjs && node prototype/test-fusion.cjs && node prototype/test-effects.cjs",
+    "build": "node scripts/build.cjs",
+    "test:api": "npm run build && node --test tests/*.test.cjs",
+    "prepack": "npm run build",
+    "test:consumer": "npm run build && npm pack --ignore-scripts && node scripts/install-locked-consumer.cjs && npm --prefix examples/consumer run check && npm --prefix examples/consumer run build",
+    "bench:cpu": "npm run build && node benchmarks/cpu.cjs",
+    "bench:smoke": "npm run build && node benchmarks/cpu.cjs --smoke"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "peerDependencies": {
+    "pixi.js": "8.23.0"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  },
+  "license": "Apache-2.0"
 }
