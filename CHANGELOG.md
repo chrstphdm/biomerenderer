@@ -1,3 +1,5 @@
+# Changelog
+
 ## 6.7.0-alpha.0 — stabilisation Mac (#33)
 
 Rétablissement du rendu statique après restauration WebGL, libération des écouteurs, test Chrome de l’archive, mesures navigateur et notices du consommateur. API et atlas inchangés. Les 47 masques canoniques de #30, les décors compacts de #28 et les verrous de #32 sont conservés. [Résultats et limites](docs/validation/mac-33.md).
@@ -29,8 +31,6 @@ Pages externes, frames et anchors, familles avec fallback explicite. Résolution
 ## 6.1.0-alpha.0 — catalogue par instance
 
 Identifiants logiques distincts des sprites, teintes et effets configurables. Parité du plan de rendu de référence testée. Atlas existant uniquement.
-
-# Changelog
 
 ## 6.0.0-alpha.0 — API publique proposée
 
