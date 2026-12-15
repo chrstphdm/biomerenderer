@@ -135,3 +135,26 @@ test("backend uses physical crop and inverse density scale, including patches",a
   assert.deepEqual(outputs[0],outputs[1]);assert.deepEqual(outputs[0],outputs[2]);assert.equal(m.container.children.length,0);
  }finally{m.restore();}
 });
+test("a restored WebGL context redraws the current static scene once without changing the view",async()=>{
+ const m=mockPixi();
+ let renders=0;
+ m.pixi.Application.prototype.render=()=>{renders++;};
+ try{
+  const renderer=await BiomeRenderer.create({container:m.container,pixi:m.pixi});
+  const restore=m.canvas.listeners.get("webglcontextrestored");
+  assert.equal(typeof restore,"function");
+  restore();
+  assert.equal(renders,0);
+  renderer.setScene(initial,{lod:2}).zoomAt(1.25).updateCells([{op:"reset",x:0,y:0}]);
+  const camera=renderer.getCamera(),stats=renderer.getPerformance(),before=renders;
+  renderer.on("cameraChange",()=>assert.fail("restoring a context is not a camera change"));
+  restore();
+  assert.equal(renders,before+1);
+  assert.deepEqual(renderer.getCamera(),camera);
+  assert.deepEqual(renderer.getPerformance(),stats);
+  renderer.destroy();
+  assert.equal(m.canvas.listeners.size,0);
+  restore();
+  assert.equal(renders,before+1);
+ }finally{m.restore();}
+});

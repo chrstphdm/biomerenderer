@@ -25,6 +25,10 @@ class BiomeRenderer {
       self.listeners=new Map();self.on('cellHover',c=>{if(F.hover(self,c)){self.drawHover();self.app.render();}});
       self.camera.resize(self.app.screen.width,self.app.screen.height);
       self.detachNavigation=cameraAPI.attachNavigation(self,self.app.canvas);
+      // Pixi restores its resources first. With autoStart off, static scenes need a new frame.
+      const redraw=()=>{if(!self.destroyed&&self.plan)self.app.render();};
+      self.app.canvas.addEventListener('webglcontextrestored',redraw);
+      self.detachRestore=()=>self.app.canvas.removeEventListener('webglcontextrestored',redraw);
       self.observer=new ResizeObserver(()=>{if(self.destroyed)return;self.app.renderer.resize(Math.max(1,container.clientWidth),Math.max(1,container.clientHeight));self.camera.resize(self.app.screen.width,self.app.screen.height);self.cameraUpdated();});self.observer.observe(container);
       if(typeof root.matchMedia==='function'){
         const media=root.matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,7 +118,9 @@ class BiomeRenderer {
     if(this.destroyed)return;this.destroyed=true;let failure;
     const cleanup=fn=>{try{fn();}catch(error){failure??=error;}};
     cleanup(()=>cancelAnimationFrame(this.raf));cleanup(()=>this.observer?.disconnect());
-    cleanup(()=>this.detachNavigation?.());cleanup(()=>this.detachMotion?.());this.listeners?.clear();
+    cleanup(()=>this.detachNavigation?.());cleanup(()=>this.detachMotion?.());cleanup(()=>this.detachRestore?.());
+    this.detachNavigation=this.detachMotion=this.detachRestore=this.observer=null;
+    this.listeners?.clear();
     cleanup(()=>this.reusePool?.dispose());this.reusePool=null;
     let canvas;cleanup(()=>{if(this.initialized||this.app?.renderer)canvas=this.app.canvas;});
     cleanup(()=>this.app?.destroy({removeView:true},{children:true}));
