@@ -33,7 +33,7 @@ Ouvrir `demo.html` dans un navigateur de bureau. Un aperçu Canvas 2D (démo uni
 ## Intégration navigateur
 ```html
 <div id="map" style="width:100%;height:600px"></div>
-<script src="https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js" integrity="sha384-IGfYrdVH+mWT/lAfomOiw9gRIY0pOGCN3enQE3TBB6FWluTVVh4hlXDzNotZYUcv" crossorigin="anonymous"></script>
 <script src="biomes-v5.8.js"></script>
 <script>
 (async () => {
