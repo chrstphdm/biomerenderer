@@ -13,6 +13,6 @@
     "types": []
   },
   "include": [
-    "main.ts"
+    "main.ts", "measure.ts"
   ]
 }

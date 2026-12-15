@@ -5,7 +5,7 @@ Ce chantier mesure l'API V6.2 sans modifier le moteur ni son numéro de version.
 ## Node : CPU only
 
 ```bash
-npm install
+npm ci
 npm run bench:smoke
 npm run bench:cpu -- --json=benchmark-report.json
 ```

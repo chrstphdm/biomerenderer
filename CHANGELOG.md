@@ -1,3 +1,7 @@
+## 6.7.0-alpha.0 — stabilisation Mac (#33)
+
+Rétablissement du rendu statique après restauration WebGL, libération des écouteurs, test Chrome de l’archive, mesures navigateur et notices du consommateur. API et atlas inchangés. Les 47 masques canoniques de #30, les décors compacts de #28 et les verrous de #32 sont conservés. [Résultats et limites](docs/validation/mac-33.md).
+
 ## 6.6.0-alpha.0 — faces exposées des matières
 
 Deux ressources de face optionnelles par matière, dessinées uniquement sur les bords réels d'une cellule positive. Densité native, culling, LOD et opacité locale conservés ; pas de nouvelle géométrie ni de changement des données.
