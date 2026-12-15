@@ -19,12 +19,12 @@ off();
 renderer.destroy();
 ```
 
-Le contrat utilise des couches numériques et des objets. Les noms du catalogue de référence décrivent uniquement des ressources graphiques. Le consommateur fournit les valeurs exactes et choisit les règles métier. Le moteur historique garde ses champs internes pollutants/agents ; la traduction est cantonnée au bridge. Le catalogue peut désormais être configuré par instance (voir [catalogues](catalogues.md)). Marais, urbain et l'import d'un atlas utilisateur ne sont pas encore disponibles.
+Le contrat utilise des couches numériques et des objets. Les noms du catalogue de référence décrivent uniquement des ressources graphiques. Le consommateur fournit les valeurs exactes et choisit les règles métier. Le moteur historique garde ses champs internes pollutants/agents ; la traduction est cantonnée au bridge. Le catalogue peut désormais être configuré par instance (voir [catalogues](catalogues.md)). Les familles et frames externes passent par un pack explicite.
 
 ## Contrat et cycle de vie
 
 - inspectScene(scene, options) est utilisable sous Node, sans DOM ni GPU : géométrie, cellules actives, valeurs et objets ; pas de commandes de dessin exposées. Les dimensions renvoyées sont des unités monde. L'inspection est détaillée, même si une option LOD est fournie.
-- setScene remplace la scène entière, copie les données et options ; setScene avec keepCamera préserve la caméra selon le comportement V5.9. Pas de mise à jour partielle pour l'instant.
+- setScene remplace la scène entière, copie les données et options ; setScene avec keepCamera préserve la caméra selon le comportement V5.9. Pour un lot de cases, utiliser updateCells.
 - getCamera/setCamera, fitToView, zoomAt, panBy, centerOn, screenToWorld/worldToScreen : pixels CSS et unités monde, pas de dépendance au DPR dans le contrat.
 - getLOD/setLOD et getPerformance/setCulling : les temps sont des mesures côté CPU, pas des mesures GPU.
 - on(cellClick/cellHover/cameraChange/lodChange) renvoie un désabonnement ; snapshots indépendants. destroy est idempotent ; les autres opérations après destruction échouent explicitement.
@@ -33,7 +33,7 @@ Le contrat utilise des couches numériques et des objets. Les noms du catalogue 
 
 ## Critères V6.0
 
-Prototype V5.9 inchangé, tests historiques et nouveaux tests du contrat, compilation stricte, smoke test navigateur sur la nouvelle entrée (à exécuter localement), notices de licences et lockfiles avant publication. Les fichiers lock ne sont pas encore générés dans cette PR : utiliser npm install pendant l'alpha puis committer le lock après résolution locale. Pas de fusion sans accord.
+Prototype V5.9 inchangé, tests historiques et nouveaux tests du contrat, compilation stricte, smoke test navigateur sur la nouvelle entrée (à exécuter localement), notices de licences et lockfiles avant publication. Depuis #32, utiliser npm ci avec les deux verrous versionnés. Pas de fusion sans accord.
 
 V6.1.1 : assetPack en option de create, deuxième argument de defineCatalog et quatrième argument de inspectScene ; voir [packs graphiques](asset-packs.md).
 
@@ -46,3 +46,9 @@ V6.2 : updateCells, getScene, getRenderOptions et lastPatch sont décrits dans [
 - #19 : `await renderFrame("symbol/pfas", {scale:2, assetPack})` renvoie un HTMLCanvasElement contenant exactement le rectangle atlas (marges transparentes incluses), agrandi sans interpolation. Aucun PixiJS, aucune scène cachée, aucun WebGL. Même validation et chargement que le moteur, CORS nécessaire pour images distantes. Scale entier 1–8, dimensions de sortie limitées à 4096 par axe. Le consommateur possède le canvas et peut lui fournir un texte alternatif via la légende HTML. Pas de cache global ; conserver les résultats si nécessaire. Disponible dans le navigateur, pas en Node sans DOM. `inspectAssetFrame` reste la méthode pure pour les métadonnées.
 
 Le consommateur Vite démontre les trois fonctions. Les tests Node couvrent les invariants et la gestion du changement de préférence via mocks ; validation Chrome/PixiJS et revue des taches dans Zero Emit restent nécessaires.
+
+## V6.7 — contexte graphique
+
+PixiJS reçoit une préférence WebGL. Vérifier le moteur réellement sélectionné dans `getPerformance().renderer`. Sur restauration du contexte WebGL par le navigateur, PixiJS réinitialise ses ressources puis BiomeRenderer redessine le plan courant, y compris si les animations sont arrêtées. La caméra, les événements de navigation, la dernière réconciliation et les données restent inchangés. Aucun redémarrage forcé, aucune garantie de restauration si le navigateur abandonne le contexte. L'hôte doit conserver sa représentation HTML et gérer les échecs de création.
+
+L'instance fixe le catalogue et le pack à la création. Pour les remplacer, recréer l'instance. Les signatures de référence sont dans [l'entrée TypeScript](../src/index.ts) et [les types](../src/types.ts).

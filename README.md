@@ -32,3 +32,5 @@ Matières de surface opt-in, raccords à quatre voisins et 16 frames par matièr
 Overlays optionnels des faces visibles des tuiles : [contrat des packs](docs/asset-packs.md).
 
 Le consommateur Vite utilise un lock npm versionné ; `npm run test:consumer` construit l'archive et vérifie son installation, sans résolution nouvelle des dépendances externes.
+
+[Recette Mac et mesures de la V6.7](docs/validation/mac-33.md) · [rejouer les tests Chrome du consommateur](examples/consumer/README.md#recette-locale-de-larchive). Le build Vite produit aussi `THIRD-PARTY.md` et `NOTICE` pour ce consommateur.
