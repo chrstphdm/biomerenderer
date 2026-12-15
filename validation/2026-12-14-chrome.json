@@ -1,0 +1,68 @@
+{
+  "chrome": "Chrome/158.0.8127.108",
+  "runs": [
+    {
+      "kind": "pixi",
+      "badge": "PixiJS 8.23.0",
+      "perf": {
+        "compileMs": 7.399999976158142,
+        "renderMs": 0.30000007152557373,
+        "draws": 920,
+        "visible": 920,
+        "textures": 344,
+        "culling": true,
+        "backend": "PixiJS",
+        "renderer": "webgl"
+      },
+      "gl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "reducedMotionAware": true,
+      "metrics": "192 cases · LOD 3 (8 × 8) · 4 groupes · 377 éléments graphiques · 377 visibles · CPU 1.2 ms",
+      "perfAfter": {
+        "compileMs": 0.5,
+        "renderMs": 1.2000000476837158,
+        "draws": 377,
+        "visible": 377,
+        "textures": 1101,
+        "culling": true,
+        "backend": "PixiJS",
+        "renderer": "webgl"
+      },
+      "external": [
+        "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.js"
+      ],
+      "errors": [],
+      "ok": true
+    },
+    {
+      "kind": "canvas",
+      "badge": "Aperçu Canvas 2D (sans PixiJS)",
+      "perf": {
+        "compileMs": 3.399999976158142,
+        "renderMs": 5.300000071525574,
+        "draws": 920,
+        "visible": 920,
+        "textures": 256,
+        "culling": true,
+        "backend": "Canvas 2D"
+      },
+      "gl": null,
+      "reducedMotionAware": true,
+      "metrics": "192 cases · LOD 3 (8 × 8) · 4 groupes · 377 éléments graphiques · 377 visibles · CPU 0.6 ms",
+      "perfAfter": {
+        "compileMs": 0.5,
+        "renderMs": 0.6000000238418579,
+        "draws": 377,
+        "visible": 377,
+        "textures": 256,
+        "culling": true,
+        "backend": "Canvas 2D"
+      },
+      "external": [],
+      "errors": [],
+      "ok": true
+    }
+  ]
+}
